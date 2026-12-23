@@ -1,1 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="#b3261e" d="M0 0h512v512H0z"/><path fill="#d9f20a" d="M0 392h512v72H0z"/><path fill="#d5dadd" d="M0 414h512v28H0z"/><path d="M60 316c8-62 40-72 96-76l58-72c10-12 22-18 38-18h74c18 0 30 8 40 22l44 66c34 6 42 28 42 78z" fill="#fff"/><path d="m196 236 42-52c6-7 12-10 20-10h20v62zm102-62h28c10 0 16 4 22 12l30 50h-80z" fill="#b3261e"/><circle cx="152" cy="320" r="42" fill="#1c1413"/><circle cx="364" cy="320" r="42" fill="#1c1413"/><circle cx="152" cy="320" r="17" fill="#d5dadd"/><circle cx="364" cy="320" r="17" fill="#d5dadd"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <mask id="car-cut-mask">
+      <rect width="512" height="512" fill="white" />
+      <line x1="216" y1="195" x2="278" y2="305" stroke="black" stroke-width="14" />
+    </mask>
+  </defs>
+  <rect x="0" y="0" width="512" height="512" rx="108" fill="#FFD600" />
+  <g fill="#111111" transform="translate(256, 256)">
+    <rect x="-50" y="-190" width="100" height="380" />
+    <rect x="-50" y="-190" width="100" height="380" transform="rotate(60)" />
+    <rect x="-50" y="-190" width="100" height="380" transform="rotate(120)" />
+  </g>
+  <g fill="#FFD600" mask="url(#car-cut-mask)">
+    <path d="M 168 256 C 168 244, 174 238, 185 236 L 196 216 C 202 206, 210 202, 222 202 L 266 202 C 278 202, 286 207, 294 217 L 310 237 L 330 242 C 340 245, 344 251, 344 261 L 344 274 C 344 282, 339 286, 331 286 L 181 286 C 173 286, 168 282, 168 274 Z" />
+    <circle cx="205" cy="286" r="20" />
+    <circle cx="307" cy="286" r="20" />
+  </g>
+  <path fill="#FFFFFF" d="M370 468H382.7V453.3L388 446.7L401.6 468H416.7L397.2 438.2L416.4 414.3H401.4L383.4 437.2H382.7V414.3H370ZM419.5 468H432.1V449.5H439.1L449 468H462.9L451.7 447.4C457.6 444.8 461 439.5 461 432.1C461 421.1 453.5 414.3 441.4 414.3H419.5ZM432.1 439.4V424.5H438.8C444.7 424.5 447.9 427 447.9 432.1C447.9 437.1 444.7 439.4 438.8 439.4Z" />
+</svg>

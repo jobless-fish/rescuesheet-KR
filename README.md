@@ -29,6 +29,7 @@ npm test
 | `sheets/<이름>/1.webp …` | 시트 쪽 이미지. 이름은 원본 PDF 내용으로 만든 값이라 내용이 같으면 하나만 담김 |
 | `sheets/<이름>/t.json` | 쪽마다 글자 위치. 한글을 겹칠 자리를 찾는 데 씀 |
 | `img/logo`, `img/car` | 브랜드 로고, 차 사진 |
+| `icons/` | 파비콘, 앱 아이콘, 링크 미리보기 그림(`og.png`) |
 | `data/index.json` | 앱이 읽는 차량 목록 |
 | `sources/` | 목록의 재료. `docs.json`(원본 주소와 사본의 짝), `manuals.json`, `guides.txt`(국내 자료와 차량의 짝), `names.txt`(한글 차명), `hold.txt`(담기를 보류한 자료) |
 | `scripts/` | 아래 갱신 순서에 쓰는 도구 |
