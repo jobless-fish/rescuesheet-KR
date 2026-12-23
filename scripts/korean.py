@@ -139,6 +139,9 @@ class Room:
 def geom(ko, s, room, me):
     """새 글자가 놓일 칸과 둘레의 빈자리를 잰다."""
     L, z, b = s['l'], s['z'], s['b']; n = len(L); a = [l[0] for l in L]; e = [l[1] for l in L]
+    k = next((i for i in range(n) if abs(a[i] - a[0]) > .4 * z), n) # 앞의 몇 줄이 왼쪽 그림을 비켜 들어가 있는 글: 모든 줄을 그림 오른쪽에 맞춘다
+    if not s.get('o') and 1 < k < n and s['d'][0] == 1 and a[0] - a[k] > 2 * z and max(a[k:]) - min(a[k:]) < .8 * z and max(e) - a[0] > .5 * (max(e) - a[k]) and not room.clear(a[k], L[0][2] - .7 * z, a[0] - .25 * z, L[k - 1][2], room.bg(a[0], L[0][2] - .8 * z, max(e), L[-1][2]), me):
+        L = [[a[0]] + list(l[1:]) for l in L]; a = [a[0]] * n
     x0, x1 = min(a), max(e); lead = (L[-1][2] - L[0][2]) / (n - 1) if n > 1 else z * 1.25
     y0, y1 = L[0][2] - .8 * z, L[-1][2] + .24 * z; m = BUL.match(norm(s['t'])); mk = BUL.match(ko)
     bg = room.bg(x0, y0, x1, y1); ul = False
@@ -468,6 +471,7 @@ def page(p, q, S, ko, im, sheet, i, stat, sh=(), lit=None):
     A, B = shot(p.parent, p, cx, cy), shot(q.parent, q, cx, cy); h, w = min(ih, B.shape[0]), min(iw, B.shape[1]); A, B, im = A[:h, :w].astype(np.int16), B[:h, :w].astype(np.int16), im[:h, :w, ::-1].astype(np.int16)
     todo = [undisc(s, k, B, cx, cy) if k != GONE else (s, k) for s, k in todo]; tint, rim = {}, {}; spots, boxes, patch, base, B0 = [], [], np.zeros((h, w), np.uint8), im.copy(), B.copy()
     for s, ko_ in todo:
+        if s.get('o') == 3: continue # 지울 칸을 따로 잰(o가 2) 글: 쓰기만 한다
         dx, dy = s['d']
         for a, e, v, z, *_ in s['l']:
             if ko_ == GONE and s.get('o') == 2: # 사람이 직접 잰 지울 칸
@@ -558,7 +562,7 @@ TM = None; SEC = []
 SWAP = str.maketrans({'ⓐ': '(a)', 'ⓑ': '(b)', '▹': '▷', '◼': '■', '➔': '→', '➜': '→', '：': ': ', '；': '; ', '−': '-', '˚': '°', 'Ⓒ': '©'}) # 프리텐다드에 없거나 폭이 어긋나는 기호
 def lookup(s):
     """그림에서 읽은 글자는 사람이 보고 적은 번역(k)만 쓴다. 나머지는 번역 자료에서 찾는다."""
-    k = s.get('k') if s.get('o') or 'k' in s else TM.get(key(s['t']))
+    k = s.get('k') if s.get('o') or 'k' in s else TM.get(key(s['t'])); n = re.fullmatch(r'(?:Page|Seite|Pagina|Página) (\d+)', s['t'].strip()); k = f'{n.group(1)}쪽' if n and k else k # 차례의 'Page 14'가 'Page 1/4'와 같은 문장으로 묶이지 않게 한다
     if k and 'k' not in s and re.match(r'[\w(“"]', s['t']): k = re.sub(r'(^|/ |⏎)[-–−•▪·] (?=\S)', r'\1', k) # 글머리표가 따로 그려진 줄이면 번역의 글머리표는 뺀다
     m = k and not s.get('o') and re.match(r'([-–−•▪·■●➢►‣\uf0b7\uf0a7]) ', s['t'])
     if m and re.match('[가-힣]', k) and ' / ' not in k and '⏎' not in k: k = (m[1] if m[1] in '-–•▪·■●' else '•') + ' ' + k # 줄에 든 글머리표는 살린다

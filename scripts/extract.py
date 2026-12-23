@@ -2,7 +2,7 @@
 
 사용법: python3 scripts/extract.py <PDF 폴더> <출력 폴더>
 """
-import hashlib, json, os, re, sys
+import collections, hashlib, json, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pymupdf
 pymupdf.TOOLS.mupdf_display_errors(False)
@@ -142,6 +142,36 @@ def weave(S):
         if ch: s['t'] = join([{'t': l[4]} for l in s['l']])
     return S
 
+def rejoin(S):
+    """양쪽 맞춤 줄이 낱말마다 끊겨 문단 여러 개로 흩어진 것을 모은다. 낱말 사이가 고르게 벌어진 줄로 이어진 문단들을 한 문단으로 합친다."""
+    E = [(l, s) for s in S if s['d'][0] > .99 and not s.get('h') and not s.get('o') and 'k' not in s for l in s['l']]; E.sort(key=lambda q: (round(q[0][2] / 2), q[0][0])); up = {id(s): id(s) for _, s in E}
+    def top(i):
+        while up[i] != i: i = up[i]
+        return i
+    def close(run):
+        g = [b[0][0] - a[0][1] for a, b in zip(run, run[1:])]; z = run[0][1]['z']
+        if len(run) < 3 or len({id(s) for _, s in run}) < 2 or max(g) > min(g) * 1.35 + .25 * z or sum(len(l[4].split()) == 1 for l, _ in run) < .7 * len(run) or sum(bool(re.match(r'[a-zäöüß]', l[4])) for l, _ in run) < 1 or any(re.fullmatch(r'[\d.,]+|mm|cm|inch(es)?', l[4]) for l, _ in run): return
+        for _, s in run[1:]: up[top(id(s))] = top(id(run[0][1]))
+    run = []
+    for q in E:
+        p = run and run[-1]
+        if p and abs(q[0][2] - p[0][2]) < 1.5 and abs(q[1]['z'] - p[1]['z']) < 1 and q[1]['c'] == p[1]['c'] and .2 * q[1]['z'] < q[0][0] - p[0][1] < 3.2 * q[1]['z']: run.append(q)
+        else:
+            if run: close(run)
+            run = [q]
+    if run: close(run)
+    G = collections.OrderedDict()
+    for s in S: G.setdefault(top(id(s)) if id(s) in up else id(s), []).append(s)
+    out = []
+    for g in G.values():
+        if len(g) == 1: out.append(g[0]); continue
+        R = []
+        for l in sorted((l for s in g for l in s['l']), key=lambda l: (round(l[2] / 2), l[0])):
+            if R and abs(R[-1][2] - l[2]) < 1.5 and l[0] >= R[-1][1] - 1: R[-1][1] = l[1]; R[-1][4] += ('' if re.match(r'[,.)/]', l[4]) else ' ') + l[4]
+            else: R.append(list(l))
+        out.append({**max(g, key=lambda s: len(s['l'])), 'l': R, 't': join([{'t': l[4]} for l in R])})
+    return out
+
 def one(job):
     src, out = job
     try:
@@ -155,7 +185,7 @@ def one(job):
             S = []
             for g in paras(L, pix):
                 z, col, b = style(g); S.append({'t': join(g), 'z': z, 'c': f'{col:06x}', 'b': int(b), 'd': g[0]['d'], 'l': [[round(l['a'], 1), round(l['e'], 1), round(l['v'], 1), round(l['z'], 1), l['t']] for l in g]})
-            P.append({'w': round(p.rect.width, 2), 'h': round(p.rect.height, 2), 's': weave(S)})
+            P.append({'w': round(p.rect.width, 2), 'h': round(p.rect.height, 2), 's': rejoin(weave(S))})
         json.dump(P, open(to, 'w'), ensure_ascii=False); return os.path.basename(src), name, None
     except Exception as e: return os.path.basename(src), None, f'{type(e).__name__}: {e}'
 
