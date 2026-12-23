@@ -45,6 +45,19 @@ const BROKEN = ['en/d5f1d6a8-760d-43ac-b5f7-0212adf5de2e', // 테슬라 모델 Y
   'en/07434770-1ad4-4ba2-960f-464144c91a55']; // 현대 아이오닉 5 N 영어 시트(암호로 잠겨 안내 쪽만 나옴)
 const base = 'https://api.rescue.euroncap.com/euro-rescue/rescue-documents/';
 
+// 유럽 목록에 없거나 유럽 목록보다 새 판인 시트(sources/own.json). add는 차를 더하고, swap은 그 차의 옛 문서(old, 원본 경로의 앞부분)를 새 판으로 바꾼다.
+// 유럽 목록에 다른 판이 새로 올라오면 old와 경로가 달라 그대로 남으므로, 둘을 견주어 own.json에서 지우면 된다.
+const own = JSON.parse(await read('sources/own.json')), OWN = new Set();
+const mine = o => { const p = 'own/' + o.doc[0]; copies[p] = o.doc; OWN.add(o.doc[0]); return { type: 'Rescue Sheet', language: o.lang, url: base + p, timestamp: Date.UTC(o.ym / 100 | 0, o.ym % 100 - 1, 15) / 1000 }; };
+for (const o of own.add) {
+  let m = models.find(m => m.make_name === o.make && m.name.trim() === o.model); if (!m) models.push(m = { make_name: o.make, name: o.model, variants: [] });
+  m.variants.push({ id: o.id, name: o.name, body_type: o.body, doors: o.doors, powertrain: o.pt, build_year_from: String(o.from), build_year_until: o.until, picture_url: `${o.pic}.webp`, note: o.note, documents: [mine(o)] });
+}
+for (const o of own.swap) {
+  const v = models.flatMap(m => m.variants).find(v => +v.id === o.car); if (!v) throw new Error('own.json: 없는 차 번호 ' + o.car);
+  const n = v.documents.length; v.documents = v.documents.filter(k => !k.url.startsWith(base + o.old)); if (v.documents.length === n) console.warn('own.json: 바꿀 옛 판이 없음', o.car, o.old); v.documents.push(mine(o));
+}
+
 // 언어는 영어 → 독일어 → 프랑스어 → 스페인어 순으로 있는 것 하나. 같은 언어 문서가 여럿이면 최신순으로 모두 담는다.
 function pick(docs, type) {
   const d = docs.filter(k => k.type === type && !BROKEN.some(b => k.url.includes(b)));
@@ -55,7 +68,7 @@ function pick(docs, type) {
       if (!k.url.startsWith(base)) throw new Error('예상 밖 문서 주소: ' + k.url);
       const p = k.url.slice(base.length), c = copies[p]; if (!c) miss.add(p); // 사본이 없으면 원본 경로를 남겨 원본 서버에서 바로 읽는다
       const ym = +new Date(k.timestamp * 1000).toISOString().slice(0, 7).replace('-', '');
-      return c ? [lang, c[0], ym, ...c.slice(1)] : [lang, p, ym];
+      return c ? [lang, c[0], ym, ...c.slice(1), ...(OWN.has(c[0]) ? [0, 1] : [])] : [lang, p, ym];
     });
 }
 // 차종 묶음 제목. 한글 낱말로 바꿀 수 있으면 바꾼다.
@@ -66,7 +79,7 @@ const V = [];
 for (const m of models) for (const v of m.variants) {
   const en = v.name.trim(), alias = new Set();
   if (!(v.body_type in BODY) || !(v.powertrain in PT)) throw new Error(`새 분류값: ${v.body_type} / ${v.powertrain}`);
-  let ko = en, sold = 0, note = '';
+  let ko = en, sold = 0, note = v.note || '';
   for (const [re, k, a] of wordRe) ko = ko.replace(re, () => { if (a) alias.add(a); return k; });
   const r = kr.find(r => r.b === m.make_name && r.re.test(en) && (r.y === '*' || r.y === v.build_year_from));
   if (r) { r.n++; if (r.al) alias.add(r.al); if (r.ko === '-') note = '국내 미판매'; else { ko = r.ko; sold = 1; } }

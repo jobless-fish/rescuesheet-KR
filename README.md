@@ -41,7 +41,7 @@ npm test
 | `icons/` | 파비콘, 앱 아이콘, 링크 미리보기 그림(`og.png`) |
 | `data/index.json` | 앱이 읽는 차량 목록 |
 | `data/rev.json` | 시트마다의 판 번호(`scripts/rev.mjs`) |
-| `sources/` | 목록의 재료. `docs.json`(원본 주소와 사본의 짝), `manuals.json`, `guides.txt`(국내 자료와 차량의 짝), `names.txt`(한글 차명), `hold.txt`(담기를 보류한 자료), `guide-docs.json`(가이드와 보관본의 짝), `tm.json`(문장별 한글 번역), `picture-text.json`(그림·도형·스캔으로 그려진 글자의 자리와 번역) |
+| `sources/` | 목록의 재료. `docs.json`(원본 주소와 사본의 짝), `own.json`(유럽 목록에 없거나 유럽 목록보다 새 판인 시트: 제네시스 G90, 기아 스토닉 2025·EV4·PV5 패신저·셀토스 하이브리드), `manuals.json`, `guides.txt`(국내 자료와 차량의 짝), `names.txt`(한글 차명), `hold.txt`(담기를 보류한 자료), `guide-docs.json`(가이드와 보관본의 짝), `tm.json`(문장별 한글 번역), `picture-text.json`(그림·도형·스캔으로 그려진 글자의 자리와 번역) |
 | `scripts/` | 아래 갱신 순서에 쓰는 도구 |
 
 ## 의견 받기 설정(다른 계정으로 옮길 때)
@@ -66,6 +66,8 @@ npm test
    - 브랜드 로고, 차체에 붙은 배지, 번호판, 계기판 화면, 제품 경고 라벨 사진의 글자는 식별 근거라서 원문 그대로 둡니다.
 4. `sources/tm.json`에 없는 문장을 번역해 넣고 `PRETENDARD=<글꼴 폴더> python3 scripts/korean.py <PDF 폴더> <문단 폴더> sources/tm.json sheets`를 실행합니다. 해상도가 너무 낮은 그림은 `scripts/redraw.py`가 선을 SVG 곡선으로 다시 그립니다(원본 일치도 95% 미만이면 저장하지 않음).
 5. `node scripts/docs.mjs <유럽 기록.json> <매뉴얼 기록.json> <매뉴얼 PDF 폴더>`
+   - 유럽 목록에 없는 시트는 `sources/own.json`의 `add`에, 유럽 목록보다 새 판은 `swap`에 적습니다(`old`는 바꿀 문서의 원본 경로 앞부분). 유럽 목록이 더 새 판으로 바뀌면 그 줄을 지웁니다.
+   - `f7b850a401` 3·4쪽(끊긴 테두리, 남은 점)과 `f8ee366823` 2쪽(가운데 맞춤)은 `ko.json`을 직접 고쳤으므로 `korean.py`로 다시 입히면 사라집니다.
 6. `npm run data` — `data/index.json`과 `data/rev.json`을 다시 만듭니다. `rev.json`은 시트마다의 판 번호로, 기기에 저장한 시트가 바뀌었는지 앱이 견주어 봅니다. 시트 파일만 고쳤을 때는 `node scripts/rev.mjs`만 돌려도 됩니다(빠뜨리면 `npm test`가 알려 줍니다).
 7. `sw.js`의 `V` 값을 올립니다. 앱 파일과 목록은 이 값이 바뀔 때만 기기에 새로 담깁니다. 쪽 그림이나 로고를 고쳤으면 `FIXED`에도 적습니다.
 

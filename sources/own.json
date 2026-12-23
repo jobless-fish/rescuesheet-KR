@@ -1,0 +1,12 @@
+{
+ "add":[
+  {"id":90001,"make":"Genesis","model":"G90","name":"G90","from":2023,"body":"Sedan","doors":4,"pt":"Gasoline/Diesel","pic":"f7b850a4","note":"48V 배터리가 있는 차 기준","lang":"EN","ym":202305,"doc":["f7b850a401",4,592,1.41]},
+  {"id":90002,"make":"Kia","model":"Stonic","name":"Stonic","from":2025,"body":"SUV","doors":5,"pt":"Gasoline/Diesel","pic":"f8789fcf","lang":"EN","ym":202509,"doc":["f8789fcfd8",4,606,1.44]}
+ ],
+ "swap":[
+  {"car":2137,"old":"en/fdf01754-0570-4b91-817a-b594d3112588","lang":"EN","ym":202603,"doc":["af7354768d",4,649,1.44]},
+  {"car":2138,"old":"en/f26105d4-7bed-42be-9ef5-c7c2bf615ce7","lang":"EN","ym":202511,"doc":["27214aff20",4,641,1.44]},
+  {"car":2139,"old":"en/662e5090-0284-4b02-9291-0821c428b8a3","lang":"EN","ym":202511,"doc":["f8ee366823",4,647,1.44]},
+  {"car":2190,"old":"en/64de4235-72af-42b8-959b-3efcc1b7372a","lang":"EN","ym":202612,"doc":["d32f9fbbea",4,516,1.44]}
+ ]
+}

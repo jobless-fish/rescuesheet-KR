@@ -41444,7 +41444,26 @@
 "ifthelowvoltagebatteryispoweredoffvariouselectricaladjustmentsinthevehiclewillnotbeproperlyoperatedsuchasseatelectricadjustmentsteeringcolumnelectricadjustmentandexteriordoorhandlethe3rdrowseatadjustmentswitchislocatedonthelefttrimplateofthetrunk": "저전압 배터리 전원이 끊기면 좌석 전동 조절, 조향 기둥 전동 조절, 바깥 문 손잡이 등 차량의 여러 전동 기능이 제대로 작동하지 않는다. 3열 좌석 조절 스위치는 트렁크 왼쪽 마감재에 있다.",
 "wurdeeinebatteriedurchfeueruntertauchenodereinenunfallmöglicherweisebeschädigtlagernsiedieseimmeraufeinerfreiflächemit15m(50fuss)abstandzuanderengegenständen": "- 배터리가 화재, 침수, 사고로 손상되었을 수 있으면 항상 다른 물건과 15 m(50피트) 떨어진 빈터에 보관한다.",
 "the7seatervariantisequippedwith2singleseatsinthe1strowabenchfor3inthe2ndrowandabenchfor2inthe3rdrow": "7인승은 1열에 1인용 좌석 2개, 2열에 3인용 벤치 좌석, 3열에 2인용 벤치 좌석이 있다.",
-"dasreduktionsgetriebeerhöhtdasmotormomentundleitetdaserhöhtemomentmiteinermaximaldrehzahlvon10500min1andieräderweiter": "감속기는 모터의 토크를 키워 최고 10,500 rpm으로 바퀴에 전달한다."
+"dasreduktionsgetriebeerhöhtdasmotormomentundleitetdaserhöhtemomentmiteinermaximaldrehzahlvon10500min1andieräderweiter": "감속기는 모터의 토크를 키워 최고 10,500 rpm으로 바퀴에 전달한다.",
+"thehookmayonlybeusedfortemporarytowingkeepasafedistancetoothervehicleswhiletowingwiththehook": "견인 고리는 임시 견인에만 쓴다. 고리로 견인할 때는 다른 차량과 안전거리를 둔다.",
+"suv5door": "SUV, 5도어",
+"fromnovember2025": "2025년 11월부터",
+"versiondate092025": "개정일 09/2025",
+"fordcttransmissionvehiclesshiftintopark(p)gear": "DCT(듀얼클러치) 변속기 차량은 P단에 넣는다",
+"toengagetheparkingbrakefirstapplythefootbrakeandthenpulluptheparkingbrakeleverasfaraspossible": "주차 브레이크를 걸려면 먼저 브레이크 페달을 밟고, 주차 브레이크 레버를 끝까지 당겨 올린다.",
+"toapplytheepb(ifequipped)depressthebrakepedalandpulluptheepbswitch": "EPB*(장착 시)를 걸려면 브레이크 페달을 밟고 EPB 스위치를 당겨 올린다.",
+"3liftingpointsunderthevehicle": "3 차량 하부 들어올림 위치:",
+"2raisethehoodslightlypushthesecondaryhoodreleaselever(1)insidethehoodcenterandliftthehood(2)": "2. 보닛을 살짝 들고, 보닛 가운데 안쪽의 2차 잠금 해제 레버(1)를 밀어 보닛을 들어 올린다(2).",
+"disconnectthenegativeterminal(5)": "음극(-) 단자를 분리한다 (5)",
+"disconnectthepositve(+)terminal(6)": "양극(+) 단자를 분리한다 (6)",
+"48vbattery(ifequipped)": "48V 배터리(장착 시):",
+"removetheluggageboard": "트렁크 바닥판을 떼어 낸다",
+"1waitabout10minutesafterturningofftheengine": "① 엔진을 끈 뒤 약 10분 기다린다",
+"2disconnecttheterminalfrom12vbatteryinthehood(shownonpage2)": "② 보닛 안 12V 배터리의 (-) 단자를 분리한다(2쪽 그림 참조)",
+"3disconnectthe12v(+)cablefromthe48vbatterypack": "③ 48V 배터리에서 12V 케이블(+)을 분리한다",
+"ifequipped": "* 장착된 경우",
+"noticedonottowwithslingtypeequipment(1)donottowthevehiclewiththedrivenwheelsonthegroundasthismaycausedamagetothevehicle(2)": "슬링(띠)으로 견인하지 말 것(1). 구동 바퀴가 땅에 닿은 채 견인하지 말 것. 차량이 손상될 수 있다(2)",
+"thetowinghookislocatedinthetoolcaseinthetrunk": "견인 고리는 트렁크 안 공구함에 있다"
 },
 "sections": [
 "^1(identifi|fahrzeugidentif)",
@@ -42368,6 +42387,62 @@
 4,
 "the high voltage battery",
 "(고전압 배터리 내부로 주입)"
+]
+],
+"f8789fcfd8": [
+[
+3,
+"① Laminated",
+"① 접합유리"
+],
+[
+2,
+"* Electronic",
+"* 전자식 주차 브레이크(EPB)"
+],
+[
+1,
+"Battery low",
+"저전압 배터리"
+]
+],
+"af7354768d": [
+[
+4,
+"Risk of hood",
+"보닛·뒷문이 튀어 나갈 위험"
+]
+],
+"d32f9fbbea": [
+[
+2,
+"3. Disable",
+"␡",
+480
+]
+],
+"27214aff20": [
+[
+4,
+"A 2",
+"␡"
+],
+[
+4,
+"nd electric",
+"두 번째 전기모터(뒤쪽)는 2026년부터 선택 사양으로 제공된다"
+]
+],
+"f8ee366823": [
+[
+4,
+"A 2",
+"␡"
+],
+[
+4,
+"nd electric",
+"두 번째 전기모터(뒤쪽)는 2026년부터 선택 사양으로 제공된다"
 ]
 ]
 },

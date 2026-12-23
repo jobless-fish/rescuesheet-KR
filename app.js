@@ -170,7 +170,7 @@ function spec(h) {
   const m = /^sheet-(\d+)-([sg])(\d)$/.exec(h), k = /^guide-(\w+)-(\d)$/.exec(h);
   if (m) {
     const c = D.cars.find(c => c[0] === +m[1]), d = c?.[m[2] === 's' ? 9 : 10][+m[3]]; if (!d) return null;
-    const x = carItem(c); return { h, x, lang: d[0], date: ym(d[2]), from: 'Euro RESCUE', guide: m[2] === 'g', ...(d[3] ? { id: d[1], n: d[3], kb: d[4], ratio: d[5], plain: m[2] === 'g' && !d[6] } : { url: D.base + d[1], n: 0, plain: 1 }) };
+    const x = carItem(c); return { h, x, lang: d[0], date: ym(d[2]), from: d[7] ? '제조사 배포본' : 'Euro RESCUE', guide: m[2] === 'g', ...(d[3] ? { id: d[1], n: d[3], kb: d[4], ratio: d[5], plain: m[2] === 'g' && !d[6] } : { url: D.base + d[1], n: 0, plain: 1 }) };
   }
   if (k) {
     const g = D.guides.find(g => g[6].some(i => i[4] === k[1])), it = g?.[6].find(i => i[4] === k[1]), f = it?.[5][+k[2]]; if (!f) return null;
