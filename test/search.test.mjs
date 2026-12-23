@@ -11,7 +11,7 @@ top('아이오닉5', 'g', /아이오닉 5 NE/); top('아이오닉 5', 'g', /아�
 top('아이오닉5', 'c', /아이오닉 5 \(NE/); top('아이오닉5n', 'c', /아이오닉 5 N/); top('싼타페', 'c', /싼타페.*2024/); top('코나', 'c', /코나.*2023/);
 top('ev6', 'g', /기아 EV6/); top('기아EV6', 'g', /기아 EV6/); top('이브이6', 'g', /기아 EV6/);
 top('산타페 2019', 'c', /싼타페 \(TM\)/); top('싼타페 15년식', 'c', /싼타페 \(DM\)/); top('ㅅㅌㅍ', 'c', /싼타페/);
-top('소렌토', 'c', /쏘렌토/); top('모닝', 'c', /모닝 \(JA\)/); top('k5', 'c', /K5/); top('qm6', 'c', /QM6/); top('SM6', 'c', /SM6/); top('스타렉스', 'c', /그랜드 스타렉스/);
+top('소렌토', 'c', /쏘렌토/); top('모닝', 'c', /모닝 \(JA/); top('k5', 'c', /K5/); top('qm6', 'c', /QM6/); top('SM6', 'c', /SM6/); top('스타렉스 2015', 'c', /그랜드 스타렉스/);
 top('토레스', 'g', /토레스 EVX/); top('티볼리', 'c', /티볼리/); top('캐스퍼', 'g', /캐스퍼 일렉트릭/); top('포터', 'g', /포터 2 일렉트릭/);
 top('모델3', 'c', /테슬라 모델 3/); top('모델 y', 'g', /모델 Y/); top('테슬라 모델 3', 'g', /모델 3/);
 top('벤츠 e클래스', 'c', /E클래스/); top('벤츠E클래스', 'c', /E클래스/); top('e300', 'c', /E클래스/); top('520d', 'c', /5시리즈/); top('glc300', 'c', /GLC/); top('bmw i4', 'c', /i4/);
@@ -23,7 +23,7 @@ test('"자료 없음"으로 안내하는 이름이 실제로는 있지 않은지
   for (const q of ['eq900', 'k3', 'k7', 'k9', '모하비', '베뉴', '엑센트', '체어맨', 'sm5', 'sm7', '다마스', '라보', '이쿼녹스', '타스만', '포르테', '트래버스'])
     { const r = run(q); const own = r.c.filter(x => /^(현대|기아|제네시스|쌍용|르노|쉐보레)/.test(x)); assert.deepEqual([r.g.filter(x => !/공통/.test(x)), own], [[], []], q); assert.ok(r.n.length, q + ' 안내 누락'); }
 });
-test('유럽 목록에 없어 따로 넣은 시트도 찾아진다(sources/own.json)', () => { assert.deepEqual(run('제네시스 g90 2024').c, ['제네시스 G90 (RS4) 2023']); assert.ok(run('스토닉 2026').c.includes('기아 Stonic 2025')); });
+test('유럽 목록에 없어 따로 넣은 시트도 찾아진다(sources/own.json)', () => { assert.deepEqual(run('제네시스 g90 2024').c, ['제네시스 G90 (RS4) 2023']); assert.ok(run('스토닉 2026').c.includes('기아 Stonic 2025')); for (const [q, w] of [['베라크루즈', '현대 베라크루즈 (EN) 2009'], ['스타리아 하이브리드', '현대 스타리아 하이브리드 (US4) 2025'], ['로체', '기아 로체 (MG) 2006'], ['투스카니 2007', '현대 투스카니 (GK) 2006'], ['쏘렌토 2025 하이브리드', '기아 쏘렌토 하이브리드 (MQ4 PE) 2024']]) assert.ok(run(q).c.includes(w), q); });
 test('자료를 찾지 못한 차종도 연식을 따진다', () => { assert.deepEqual(run('싼타페 2019').n, []); assert.equal(run('싼타페 2024').n.length, 1); assert.equal(run('싼타페').n.length, 1); assert.equal(run('그랜저 2012').n.length, 1); });
 test('동력 필터', () => { for (const [p, ok] of [['E', 'E'], ['F', 'F'], ['L', 'LCN']]) { const r = search(IX, { q: '', brand: -1, pt: p }); assert.ok(r.cars.length); assert.ok(r.cars.every(x => ok.includes(x.pt))); } });
 test('유럽 문서는 저장소 사본이거나 Euro Rescue 원본 주소다', () => { let n = 0; for (const c of D.cars) for (const d of [...c[9], ...c[10]]) { assert.match(d[1], d.length > 3 ? /^[0-9a-f]{10}$/ : /^[a-z]{2}\/[0-9a-f-]{36}-[0-9a-f]{64}\.pdf$/i); n++; } assert.ok(n > 3000); });

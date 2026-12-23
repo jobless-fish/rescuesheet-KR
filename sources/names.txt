@@ -273,6 +273,27 @@ Lion's City | 라이온스 시티
 Lion's Intercity | 라이온스 인터시티
 [국내명]
 # 브랜드 | 영문 이름(정규식) | 시작 연도(* = 전체) | 국내명 | 별칭 | 국내 미판매는 '-'
+Hyundai | ^Accent | 2000 | 베르나 (LC) | verna
+Hyundai | ^Accent | 2006 | 베르나 (MC) | verna 신형
+Hyundai | ^Atos | * | 아토스 (MX) | atoz
+Hyundai | ^Coupe | * | 투스카니 (GK) | tuscani 현대 쿠페
+Hyundai | ^Getz | * | 클릭 (TB) | click
+Hyundai | ^Grandeur | 2005 | 그랜저 (TG) | azera
+Hyundai | ^XG | * | 그랜저 XG | grandeur
+Hyundai | ^H-1$ | 1998 | 스타렉스 (A1) | starex
+Hyundai | ^ix55 | * | 베라크루즈 (EN) | veracruz
+Hyundai | ^Matrix | * | 라비타 (FC) | lavita
+Hyundai | ^Santa Fe$ | 2000 | 싼타페 (SM) | 산타페 santafe
+Hyundai | ^Sonata | 1998 | EF 쏘나타 | 소나타 택시
+Hyundai | ^Sonata | 2001 | 뉴 EF 쏘나타 | 소나타 택시
+Hyundai | ^Sonata | 2005 | NF 쏘나타 | 소나타 택시 트랜스폼
+Hyundai | ^Terracan | * | 테라칸 (HP)
+Hyundai | ^Trajet | * | 트라제 XG (FO)
+Hyundai | ^Tucson$ | 2004 | 투싼 (JM)
+Hyundai | ^Staria 7 | * | 스타리아 7인승 (US4) | 라운지 투어러
+Hyundai | ^Staria 9 | * | 스타리아 9인승 (US4) | 라운지 투어러
+Hyundai | ^Staria Hybrid | * | 스타리아 하이브리드 (US4) | 라운지 투어러
+Hyundai | ^Staria Electric | * | 스타리아 일렉트릭 (US4) | 전기차 ev
 Hyundai | ^Elantra | 2000 | 아반떼 XD | avante
 Hyundai | ^Genesis$ | 2011 | 제네시스 쿠페 (BK)
 Hyundai | ^Genesis$ | 2014 | 제네시스 (DH) | g80
@@ -323,8 +344,12 @@ Hyundai | ^XCIENT | * | 엑시언트 수소전기트럭 (QZ) | 수소차 트럭
 Hyundai | ^INSTER | * | 캐스퍼 일렉트릭 (AX1) | casper 인스터 전기차
 Kia | ^Carens | 2006 | 뉴 카렌스 (UN)
 Kia | ^Carens | 2013 | 올 뉴 카렌스 (RP)
+Kia | ^Carnival | 1999 | 카니발 (GQ) | sedona
 Kia | ^Carnival | 2006 | 그랜드 카니발 (VQ) | sedona
 Kia | ^(Cee'd|Ceed|ProCeed|XCeed) | * | - | 씨드
+Kia | ^Cerato | * | 쎄라토 (LD) | 세라토
+Kia | ^Magentis | * | 로체 (MG) | 마젠티스 옵티마
+Kia | ^Opirus | * | 오피러스 (GH) | amanti
 Kia | ^Venga | * | - | 벤가
 Kia | ^K4 | * | - | 케이4
 Kia | ^EV2 | * | - | 이브이2
@@ -333,10 +358,18 @@ Kia | ^Optima$ | 2012 | K5 (TF) | 옵티마 케이5
 Kia | ^Optima$ | 2016 | K5 (JF) | 옵티마 케이5
 Kia | ^Optima Plug | 2016 | K5 플러그인 하이브리드 (JF) | 옵티마 케이5
 Kia | ^Optima SW | * | - | k5 옵티마 왜건
+Kia | ^Picanto | 2004 | 모닝 (SA) | morning 피칸토
+Kia | ^Picanto | 2023 | 모닝 (JA PE) | morning 피칸토 부분변경
 Kia | ^Picanto | 2011 | 모닝 (TA) | morning 피칸토
 Kia | ^Picanto | 2017 | 모닝 (JA) | morning 피칸토
+Kia | ^Rio | 2005 | 프라이드 (JB) | pride 리오
 Kia | ^Rio | 2011 | 프라이드 (UB) | pride 리오
 Kia | ^Rio | 2017 | - | 프라이드 pride 리오
+Kia | ^Sorento$ | 2002 | 쏘렌토 (BL) | 소렌토
+Kia | ^Sorento$ | 2006 | 쏘렌토 (BL) | 소렌토
+Kia | ^Sorento$ | 2024 | 쏘렌토 (MQ4 PE) | 소렌토 부분변경
+Kia | ^Sorento HEV | 2024 | 쏘렌토 하이브리드 (MQ4 PE) | 소렌토 부분변경
+Kia | ^Sorento PHEV | 2024 | 쏘렌토 플러그인 하이브리드 (MQ4 PE) | 소렌토 부분변경
 Kia | ^Sorento$ | 2009 | 쏘렌토 R (XM) | 소렌토
 Kia | ^Sorento$ | 2014 | 쏘렌토 (UM) | 소렌토
 Kia | ^Sorento$ | 2020 | 쏘렌토 (MQ4) | 소렌토
@@ -346,6 +379,7 @@ Kia | ^Soul EV | * | 쏘울 EV (PS) | 소울 전기차
 Kia | ^e-Soul | * | 쏘울 EV (SK3) | 소울 부스터 전기차
 Kia | ^Soul$ | 2009 | 쏘울 (AM) | 소울
 Kia | ^Soul$ | 2014 | 쏘울 (PS) | 소울
+Kia | ^Sportage$ | 2004 | 스포티지 (KM)
 Kia | ^Sportage$ | 2010 | 스포티지 R (SL)
 Kia | ^Sportage$ | 2016 | 스포티지 (QL)
 Kia | ^Sportage Mild | * | 스포티지 (QL)
@@ -365,6 +399,7 @@ Kia | ^e-Niro | 2022 | 니로 EV (SG2) | 전기차
 Kia | ^EV3 | * | EV3 (SV) | 이브이3 전기차
 Kia | ^EV4 | * | EV4 (CT1) | 이브이4 전기차
 Kia | ^EV5 | * | EV5 (OV1) | 이브이5 전기차
+Kia | ^EV6 GT | * | EV6 GT (CV) | 이브이6 전기차
 Kia | ^EV6 | * | EV6 (CV) | 이브이6 전기차
 Kia | ^EV9 | * | EV9 (MV) | 이브이9 전기차
 Kia | ^PV5 Cargo | * | PV5 카고 (SW1) | 피브이5 전기차
@@ -414,37 +449,51 @@ Chevrolet | ^Corvette | * | 콜벳 | 코르벳
 [자료 없음]
 # 국내에서 흔하지만 세 곳 어디에도 시트가 없는 차종. 검색했을 때 "없다"고 분명히 알려 준다.
 현대 | 아반떼 가솔린·LPG (HD·MD·AD·CN7) | avante | 2006
-현대 | 쏘나타 가솔린·LPG 전 세대 | 소나타 sonata 택시
-현대 | 그랜저 가솔린·LPG·디젤 전 세대 | grandeur
+현대 | 쏘나타 가솔린·LPG (YF·LF·DN8) | 소나타 sonata 택시 | 2009
+현대 | 그랜저 가솔린·LPG·디젤 (HG·IG·GN7) | grandeur | 2011
 현대 | 팰리세이드 가솔린·디젤 | palisade 펠리세이드 | 2018
 현대 | 싼타페 가솔린 (MX5) | 산타페 santafe | 2023
 현대 | 캐스퍼 가솔린 | casper | 2021
 현대 | 베뉴 | venue | 2019
-현대 | 엑센트 · 베르나 | accent verna
-현대 | 스타리아 디젤·LPG | staria | 2021
+현대 | 엑센트 (RB) | accent | 2010
+현대 | 스타리아 LPG | staria | 2021
 현대 | 포터 2 디젤·LPG | porter 트럭
-현대 | 베라크루즈 · 테라칸 · 에쿠스 · 아슬란 | veracruz equus
+현대 | 에쿠스 · 아슬란 | equus aslan
+현대 | 벨로스터 2세대 (JS) | veloster | 2018
+현대 | 갤로퍼 · 싼타모 · 다이너스티 · 마르샤 | galloper
+현대 | 그레이스 · 리베로 | grace libero 승합차
 현대 | 마이티 · 메가트럭 · 파비스 · 엑시언트 디젤 | mighty pavise 트럭 화물차
 현대 | 유니버스 · 에어로시티 · 카운티 (디젤·CNG) | 버스 universe county
 제네시스 | EQ900 (1세대 G90) | genesis
+제네시스 | G70 (2017~2020) | genesis 지70 | 2017
 기아 | K3 · 포르테 | 케이3 forte
 기아 | K5 가솔린·LPG (DL3) | 케이5 택시 | 2019
 기아 | K7 · K8 가솔린·LPG | 케이7 케이8
-기아 | K9 · 오피러스 | 케이9
+기아 | K9 | 케이9
 기아 | 레이 가솔린 | ray
 기아 | 셀토스 1세대 (SP2) | seltos | 2019
 기아 | 카니발 가솔린·디젤 (YP·KA4) | carnival | 2014
 기아 | 모하비 | mohave
+기아 | 쏘울 가솔린 (SK3) | 소울 부스터 soul | 2019
+기아 | 카렌스 1세대 (1999~2005) | carens 카렌스2
+기아 | 스펙트라 · 크레도스 · 엔터프라이즈 | spectra
+기아 | 프레지오 · 그랜버드 | 승합차 버스
 기아 | 타스만 | tasman 픽업 | 2025
 기아 | 봉고 3 디젤·LPG | bongo 트럭
 KG모빌리티 | 토레스 가솔린 · 액티언 (2024~) | torres 쌍용 kgm | 2022
 KG모빌리티 | 렉스턴 스포츠 · 무쏘 · 무쏘 EV | rexton musso 쌍용 kgm 픽업
 KG모빌리티 | 체어맨 | chairman 쌍용
+KG모빌리티 | 렉스턴 1·2세대 (2001~2012) | rexton 쌍용
+KG모빌리티 | 이스타나 | istana 쌍용 승합차
 르노코리아 | SM5 · SM7 | 르노삼성
 르노코리아 | 그랑 콜레오스 | grand koleos 르노삼성 | 2024
+르노코리아 | 필랑트 | filante 르노삼성 | 2026
 쉐보레 | 스파크 2세대 (2015~) | spark 한국지엠 | 2015
 쉐보레 | 트랙스 크로스오버 (2023~) | trax 한국지엠 | 2023
 쉐보레 | 트레일블레이저 | trailblazer 한국지엠 | 2020
 쉐보레 | 이쿼녹스 · 트래버스 · 타호 · 콜로라도 | equinox traverse 한국지엠
 쉐보레 | 다마스 · 라보 | damas labo 한국지엠 트럭
+쉐보레 | 토스카 · 임팔라 · 알페온 · 윈스톰 | tosca impala alpheon winstorm 한국지엠 대우
+쉐보레 | 마티즈 · 라세티 · 칼로스 · 젠트라 (2009년 이전) | matiz lacetti kalos gentra 한국지엠 대우
 타타대우 | 프리마 · 노부스 · 더쎈 (디젤) | 트럭 화물차
+테슬라 | 사이버트럭 | cybertruck 전기차 픽업

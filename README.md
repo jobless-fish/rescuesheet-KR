@@ -41,7 +41,7 @@ npm test
 | `icons/` | 파비콘, 앱 아이콘, 링크 미리보기 그림(`og.png`) |
 | `data/index.json` | 앱이 읽는 차량 목록 |
 | `data/rev.json` | 시트마다의 판 번호(`scripts/rev.mjs`) |
-| `sources/` | 목록의 재료. `docs.json`(원본 주소와 사본의 짝), `own.json`(유럽 목록에 없거나 유럽 목록보다 새 판인 시트: 제네시스 G90, 기아 스토닉 2025·EV4·PV5 패신저·셀토스 하이브리드), `manuals.json`, `guides.txt`(국내 자료와 차량의 짝), `names.txt`(한글 차명), `hold.txt`(담기를 보류한 자료), `guide-docs.json`(가이드와 보관본의 짝), `tm.json`(문장별 한글 번역), `picture-text.json`(그림·도형·스캔으로 그려진 글자의 자리와 번역) |
+| `sources/` | 목록의 재료. `docs.json`(원본 주소와 사본의 짝), `own.json`(유럽 목록에 없거나 유럽 목록보다 새 판인 시트: 제네시스 G90, 기아·현대 옛 차종, 쏘렌토·모닝 부분변경, 스타리아, EV4 등), `manuals.json`, `guides.txt`(국내 자료와 차량의 짝), `names.txt`(한글 차명), `hold.txt`(담기를 보류한 자료), `guide-docs.json`(가이드와 보관본의 짝), `tm.json`(문장별 한글 번역), `picture-text.json`(그림·도형·스캔으로 그려진 글자의 자리와 번역) |
 | `scripts/` | 아래 갱신 순서에 쓰는 도구 |
 
 ## 의견 받기 설정(다른 계정으로 옮길 때)
