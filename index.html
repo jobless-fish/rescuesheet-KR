@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>구조시트 검색</title>
+<meta name="claude:search" content="차량 구조 시트(레스큐 시트)를 한국어로 찾아 바로 펼쳐 보는 도구. 브랜드 로고 카드와 차 사진 카드를 누르거나 차 이름, 초성, 연식으로 검색하면 시트가 화면 안에서 열리고 표준 문구가 한글로 겹쳐 나온다. 밝은 회색 바탕에 흰 카드와 노란 단추를 쓴 모바일 화면이다.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f3f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
+<meta name="description" content="차량 구조 시트를 한국어로 빠르게 찾아 바로 펼쳐 보는 비공식 도구">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="lib/search.js"><link rel="modulepreload" href="lib/icons.js">
+<link rel="preload" href="data/index.json" as="fetch" crossorigin>
+</head>
+<body>
+<header id="top"><div class="wrap">
+  <form id="form" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+    <input id="q" type="search" placeholder="차 이름 검색" aria-label="차 이름, 초성, 연식으로 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+  </form>
+  <div id="kind" role="group" aria-label="차량 종류">
+    <button type="button" data-k="" aria-label="승용차"><svg viewBox="0 0 48 24"><path d="M3 17v-4c0-1.5 1-2.3 2.5-2.600L12 9l5-4.200C18 4 19.200 3.700 20.500 3.700h8c1.600 0 3 .5 4.200 1.500L37 9l5.500 1.300c1.600.4 2.500 1.400 2.500 3V17c0 .8-.5 1.300-1.300 1.300H41a5 5 0 0 0-9.800 0H17.300a5 5 0 0 0-9.800 0H4.300C3.500 18.300 3 17.800 3 17zM15.500 9H23V6h-2.300c-.8 0-1.500.2-2.100.7zM25 9h8.500l-2.700-2.300c-.6-.5-1.300-.7-2.100-.7H25z"/><circle cx="12.400" cy="18.800" r="3.200"/><circle cx="36.100" cy="18.800" r="3.200"/></svg></button>
+    <button type="button" data-k="1" aria-label="트럭·버스"><svg viewBox="0 0 48 24"><path d="M3 2.5h25V17H19a4.600 4.600 0 0 0-9 0H3zM30 6.500h7.500L44 12v5h-2a4.600 4.600 0 0 0-9 0h-3zm3 2.3V12h7l-3.700-3.200z"/><circle cx="14.500" cy="18.500" r="3.200"/><circle cx="37.500" cy="18.500" r="3.200"/></svg></button>
+  </div>
+  <button id="legendBtn" type="button">기호표</button>
+</div></header>
+<main id="list" class="wrap"><div id="out" aria-live="polite"><p class="wait">차량 목록을 불러오는 중입니다…</p></div></main>
+<footer class="wrap" id="foot"></footer>
+<section id="view" hidden></section>
+<dialog id="legend" aria-label="그림기호표"></dialog>
+<dialog id="ask" aria-labelledby="askT"></dialog>
+<noscript><p class="wrap">이 도구를 쓰려면 자바스크립트를 켜야 합니다.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

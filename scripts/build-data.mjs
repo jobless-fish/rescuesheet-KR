@@ -1,0 +1,101 @@
+// data/index.json 생성기.  사용법: node scripts/build-data.mjs [미리 받은 폴더]
+// 폴더를 주지 않으면 Euro Rescue 공개 목록을 한 번 내려받는다(원본 웹앱 첫 접속과 같은 요청 2건).
+// 시트 이미지와 사진은 저장소에 담긴 사본(sheets/, img/)을 쓴다. 원본 주소와 사본의 짝은 sources/docs.json에 있다.
+import fs from 'node:fs/promises';
+const root = new URL('..', import.meta.url), cache = process.argv[2];
+const read = p => fs.readFile(new URL(p, root), 'utf8');
+
+async function pull(coll, query) {
+  if (cache) return JSON.parse(await fs.readFile(`${cache}/${coll}.json`, 'utf8')).Documents;
+  const r = await fetch(`https://api.rescue.euroncap.com/euro-rescue/${coll}`, {
+    method: 'POST', body: JSON.stringify({ query, parameters: [] }),
+    headers: { 'content-type': 'application/query+json', 'x-ms-documentdb-isquery': 'True', 'x-ms-max-item-count': '-1',
+      'x-ms-documentdb-query-enablecrosspartition': 'True', 'x-ms-version': '2018-12-31', 'x-ms-date': new Date().toUTCString().toLowerCase() } });
+  if (!r.ok) throw new Error(`${coll}: HTTP ${r.status}`);
+  return (await r.json()).Documents;
+}
+const list = async p => new Set(await fs.readdir(new URL(p, root)).catch(() => []));
+// 원본 경로 → [사본 이름, 쪽수, 용량KB, 첫 쪽 세로/가로 비율]. 매뉴얼은 자료 번호 → [[사본 이름, 쪽수, KB, 비율, 시트 첫 쪽, 끝 쪽, [[장, 쪽], …]], …]
+const copies = JSON.parse(await read('sources/docs.json')), manuals = JSON.parse(await read('sources/manuals.json'));
+const logos = await list('img/logo/'), pics = await list('img/car/'), miss = new Set();
+const models = await pull('models', 'SELECT * FROM models');
+if (models.length < 700) throw new Error(`모델이 ${models.length}개뿐입니다. 목록이 잘린 것 같아 중단합니다.`);
+
+const sec = {}; let cur;
+for (const l of (await read('sources/names.txt')).split('\n')) {
+  if (!l.trim() || l[0] === '#') continue;
+  const h = /^\[(.+)\]$/.exec(l); if (h) { cur = sec[h[1]] = []; continue; }
+  cur.push(l.split(/ \| ?/).map(s => s.trim()));
+}
+const brandKo = new Map(sec['브랜드'].map(([e, k, a = '']) => [e, [k, a]]));
+const words = sec['낱말'].map(([e, k, a = '']) => [e, k, a]).sort((a, b) => b[0].length - a[0].length);
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const wordRe = words.map(([e, k, a]) => [new RegExp(`(?<![\\p{L}\\p{N}])${esc(e)}(?![\\p{L}\\p{N}])`, 'giu'), k, a]);
+// 국내명 규칙의 정규식에는 | 가 들어 있으므로 앞에서부터가 아니라 괄호를 고려해 다시 읽는다.
+const kr = (await read('sources/names.txt')).split('[국내명]')[1].split('[자료 없음]')[0].split('\n').filter(l => l.trim() && l[0] !== '#')
+  .map(l => { const m = /^(.+?) \| (.+) \| (\*|\d{4}) \| (.+?)(?: \| (.*))?$/.exec(l); if (!m) throw new Error('국내명 줄 오류: ' + l); return { b: m[1], re: new RegExp(m[2]), y: m[3], ko: m[4], al: m[5] || '', n: 0 }; });
+
+const BODY = { SUV: 'SUV', Hatchback: '해치백', Sedan: '세단', Stationwagon: '왜건', MPV: 'MPV', 'Coupé': '쿠페', Van: '밴', Cabrio: '오픈카', Truck: '트럭', 'Pick-up': '픽업', Bus: '버스', Roadster: '로드스터' };
+const PT = { 'Gasoline/Diesel': 'G', Electric: 'E', Hybrid: 'H', CNG: 'C', LPG: 'L', LNG: 'N', FCEV: 'F' };
+const LANG = ['EN', 'DE', 'FR', 'ES', 'IT', 'NL'];
+const NOTE = [[/^(TUCSON|Tucson)/, 2020], [/^Sportage/, 2020]];
+const base = 'https://api.rescue.euroncap.com/euro-rescue/rescue-documents/';
+
+// 언어는 영어 → 독일어 → 프랑스어 → 스페인어 순으로 있는 것 하나. 같은 언어 문서가 여럿이면 최신순으로 모두 담는다.
+function pick(docs, type) {
+  const d = docs.filter(k => k.type === type);
+  const lang = LANG.find(l => d.some(k => k.language === l)) ?? d[0]?.language;
+  const seen = new Set();
+  return d.filter(k => k.language === lang).sort((a, b) => b.timestamp - a.timestamp)
+    .filter(k => !seen.has(k.url) && seen.add(k.url)).map(k => {
+      if (!k.url.startsWith(base)) throw new Error('예상 밖 문서 주소: ' + k.url);
+      const p = k.url.slice(base.length), c = copies[p]; if (!c) miss.add(p); // 사본이 없으면 원본 경로를 남겨 원본 서버에서 바로 읽는다
+      const ym = +new Date(k.timestamp * 1000).toISOString().slice(0, 7).replace('-', '');
+      return c ? [lang, c[0], ym, ...c.slice(1)] : [lang, p, ym];
+    });
+}
+// 차종 묶음 제목. 한글 낱말로 바꿀 수 있으면 바꾼다.
+const modelKo = m => { let t = m.name.trim(); for (const [re, k] of wordRe) t = t.replace(re, () => k); return t; };
+const picOf = v => { const h = v.picture_url && /([0-9a-f]{8})[0-9a-f-]*\.\w+$/i.exec(v.picture_url)?.[1].toLowerCase(); return h && pics.has(h + '.webp') ? h : ''; };
+const brands = [...new Set(models.filter(m => m.variants.length).map(m => m.make_name))].sort((a, b) => a.localeCompare(b));
+const V = [];
+for (const m of models) for (const v of m.variants) {
+  const en = v.name.trim(), alias = new Set();
+  if (!(v.body_type in BODY) || !(v.powertrain in PT)) throw new Error(`새 분류값: ${v.body_type} / ${v.powertrain}`);
+  let ko = en, sold = 0, note = '';
+  for (const [re, k, a] of wordRe) ko = ko.replace(re, () => { if (a) alias.add(a); return k; });
+  const r = kr.find(r => r.b === m.make_name && r.re.test(en) && (r.y === '*' || r.y === v.build_year_from));
+  if (r) { r.n++; if (r.al) alias.add(r.al); if (r.ko === '-') note = '국내 미판매'; else { ko = r.ko; sold = 1; } }
+  if (['Hyundai', 'Kia'].includes(m.make_name) && NOTE.some(([re, y]) => re.test(en) && +v.build_year_from === y || re.test(en) && +v.build_year_from === y + 1)) note = '유럽형은 국내형보다 차체가 짧음';
+  const mn = m.name.trim(); if (!en.toLowerCase().includes(mn.toLowerCase())) alias.add(mn);
+  V.push([+v.id, brands.indexOf(m.make_name), en, ko === en ? '' : ko, +v.build_year_from, +(v.build_year_until || 0), BODY[v.body_type], +v.doors, PT[v.powertrain],
+    pick(v.documents, 'Rescue Sheet'), pick(v.documents, 'Rescue Guide'), [...alias].join(' '), sold, note, modelKo(m), picOf(v)]);
+}
+const unused = kr.filter(r => !r.n); if (unused.length) console.warn('쓰이지 않은 국내명 규칙:', unused.map(r => r.b + ' ' + r.re.source + ' ' + r.y).join(', '));
+const noKo = brands.filter(b => !brandKo.has(b)); if (noKo.length) console.warn('한글 이름이 없는 브랜드:', noKo.join(', '));
+
+const src = new Map();
+for (const x of JSON.parse(await read('sources/kotsa.json'))) src.set(String(x.id), ['K', x.title, x.date, 'K' + x.id]);
+for (const x of JSON.parse(await read('sources/kfi.json'))) src.set(x.no, [x.no[0], x.title, x.date.replaceAll('.', '-'), x.no]);
+const guides = (await read('sources/guides.txt')).split('\n').filter(l => l.trim() && l[0] !== '#').map(l => {
+  const [b, name, code, pt, year, alias, ids] = l.split('|').map(s => s.trim());
+  const items = ids.split(/\s+/).map(i => { if (!src.has(i)) throw new Error('없는 자료 번호 ' + i); const s = src.get(i); src.delete(i); return s; });
+  return [b, name, code, pt, year, alias, items.map(([s, t, d, id]) => [s, t, d, /영문|_EN\b/.test(t) && !/국문|한글/.test(t) ? 'EN' : /국문|한글|번역/.test(t) || s !== 'K' || /^(현대|기아|제네시스|공통)/.test(b) ? 'KO' : '', id])];
+}).filter(g => !/누리집/.test(g[1])); // 파일 없이 제조사 누리집 주소만 알려 주는 항목은 뺀다
+if (src.size) throw new Error('정리표에서 빠진 자료: ' + [...src.keys()]);
+const none = sec['자료 없음'].map(([b, n, a = '', y = 0]) => [b, n, a, +y]); // y: 이 연식부터 해당
+
+// 국내 매뉴얼에 붙일 차 사진: 같은 브랜드에서 세대 코드가 같은 차, 동력까지 같으면 우선.
+const shot = ([b, name, code, pt, years]) => {
+  const T = V.filter(v => v[15] && b.split('·').some(x => (brandKo.get(brands[v[1]])?.[0] || '').startsWith(x))), c1 = code.split(' ')[0], y = +years.slice(0, 4) || 0;
+  const hit = f => T.filter(f).sort((x, y) => (y[8] === pt) - (x[8] === pt) || y[4] - x[4])[0]?.[15];
+  // 세대 코드가 없으면 이름·동력이 같고 출시 연도가 1년 안쪽인 차만 쓴다. 다른 세대 사진이 붙으면 현장에서 헷갈린다.
+  const n = s => s.replace(/\s|하이브리드|전기차|일렉트릭/g, '').toLowerCase(), same = T.filter(v => v[8] === pt && n(v[3] || v[2]) === n(name));
+  return code && hit(v => v[3].includes(`(${code})`)) || c1 && hit(v => v[3].includes(`(${c1})`)) || same.filter(v => y ? Math.abs(v[4] - y) < 2 : same.every(w => w[4] === v[4]))[0]?.[15] || '';
+};
+for (const g of guides) { g.push(shot(g)); for (const it of g[6]) it[5] = manuals[it[4]] || []; }
+if (miss.size) console.warn(`사본이 없는 문서 ${miss.size}건`);
+const out = { date: process.env.DATA_DATE || new Date().toLocaleDateString('sv', { timeZone: 'Asia/Seoul' }), base,
+  brands: brands.map(b => { const f = b.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-'); return [b, ...(brandKo.get(b) ?? [b, '']), ['svg', 'webp'].map(e => `${f}.${e}`).find(x => logos.has(x)) || '']; }), cars: V, guides, none };
+await fs.writeFile(new URL('data/index.json', root), JSON.stringify(out));
+console.log(`브랜드 ${brands.length} · 차종 ${V.length} · 시트 있음 ${V.filter(v => v[9].length).length} · 사진 ${V.filter(v => v[15]).length} · 국내 자료 ${guides.length}대 · 자료 없음 안내 ${none.length}`);

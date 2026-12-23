@@ -1,0 +1,448 @@
+# 영문 이름 → 한글. 한 줄 = 영문 | 한글 표시 | 검색 별칭
+[브랜드]
+AION | 아이온
+Alfa Romeo | 알파로메오
+Alpine | 알핀
+Aston Martin | 애스턴마틴
+Audi | 아우디
+BMW | BMW | 비엠더블유 비엠
+BYD | BYD | 비야디
+CHANGAN NEVO | 창안 네보
+CHERY | 체리
+CUPRA | 쿠프라
+Cadillac | 캐딜락
+Changan Deepal | 창안 디팔
+Chevrolet | 쉐보레 | 한국지엠 gm 대우
+Citroën | 시트로엥 | citroen
+DAF | DAF | 다프
+DS | DS | 디에스
+Dacia | 다치아
+Denza | 덴자
+Dongfeng | 둥펑 | 동펑
+EBRO | 에브로
+EXLANTIX | 엑스란틱스
+FIAT | 피아트
+Ford | 포드
+GEELY | 지리
+GWM | 장성자동차
+Genesis | 제네시스
+Honda | 혼다
+Hongqi | 훙치 | 홍치
+Hyundai | 현대 | 현대차 현대자동차
+IM | IM
+IVECO | 이베코
+Infiniti | 인피니티
+Isuzu | 이스즈
+JAECOO | 재쿠
+Jaguar | 재규어
+Jeep | 지프
+Kia | 기아 | 기아차 기아자동차
+Lancia | 란치아
+Land Rover | 랜드로버
+Leapmotor | 립모터
+Lepas | 레파스
+Lexus | 렉서스
+Lucid | 루시드
+Lynk & Co | 링크앤코
+MAN | 만트럭 | 만 만트럭버스
+MAZDA | 마쯔다 | 마츠다
+MG | MG | 엠지
+MINI | 미니
+Maserati | 마세라티
+Maxus | 맥서스
+Mercedes-Benz | 메르세데스-벤츠 | 벤츠 benz
+Mitsubishi | 미쓰비시
+Mobilize | 모빌라이즈
+NIO | 니오
+Nissan | 닛산
+OMODA | 오모다
+ORA | 오라
+Opel | 오펠
+Peugeot | 푸조
+Polestar | 폴스타
+Porsche | 포르쉐 | 포르셰
+Renault | 르노 | 르노코리아 르노삼성
+Renault Trucks | 르노트럭
+Rolls-Royce | 롤스로이스
+SEAT | 세아트
+Scania | 스카니아
+SsangYong | 쌍용 (KG모빌리티) | kgm kg모빌리티 쌍용자동차
+Subaru | 스바루
+Suzuki | 스즈키
+Tesla | 테슬라
+Togg | 토그
+Toyota | 토요타 | 도요타
+VinFast | 빈패스트
+Volkswagen | 폭스바겐 | vw 폴크스바겐
+Volvo | 볼보 | 볼보트럭
+Voyah | 보야
+WEY | 웨이
+XPENG | 샤오펑 | 엑스펑
+ZEEKR | 지커
+firefly | 파이어플라이
+smart | 스마트
+Škoda | 스코다 | skoda
+[낱말]
+Model 3 | 모델 3
+Model S | 모델 S
+Model X | 모델 X
+Model Y | 모델 Y
+1 Series | 1시리즈
+2 Series | 2시리즈
+3 Series | 3시리즈
+4 Series | 4시리즈
+5 Series | 5시리즈
+6 Series | 6시리즈
+7 Series | 7시리즈
+8 Series | 8시리즈
+A-Class | A클래스
+B-Class | B클래스
+C-Class | C클래스
+E-Class | E클래스
+G-Class | G클래스 | 지바겐
+M-Class | M클래스 | ml
+R-Class | R클래스
+S-Class | S클래스
+T-Class | T클래스
+V-Class | V클래스
+X-Class | X클래스
+Vito | 비토
+eVito | e비토
+Sprinter | 스프린터
+eSprinter | e스프린터
+Citan | 시탄
+Actros | 악트로스
+eActros | e악트로스
+Roadster | 로드스터
+Gran Coupé | 그란쿠페
+Gran Tourer | 그란투어러
+Active Tourer | 액티브투어러
+Gran Turismo | 그란투리스모
+Touring | 투어링
+Avant | 아반트
+allroad | 올로드
+Sportback | 스포트백
+Shooting Brake | 슈팅브레이크
+Estate | 에스테이트
+Coupé | 쿠페 | coupe
+Cabriolet | 카브리올레 | 컨버터블 오픈카
+Cabrio | 카브리오 | 컨버터블 오픈카
+Convertible | 컨버터블 | 오픈카
+Spider | 스파이더
+Spyder | 스파이더
+Plug-in Hybrid | 플러그인 하이브리드 | phev
+Plug-In Hybrid | 플러그인 하이브리드 | phev
+Plug-in | 플러그인 | phev
+Mildhybrid | 마일드 하이브리드
+Hybrid | 하이브리드 | hev
+Electric | 일렉트릭 | 전기차 ev
+Recharge | 리차지
+Golf | 골프
+Polo | 폴로
+Passat | 파사트
+Tiguan | 티구안
+Touareg | 투아렉
+Touran | 투란
+Arteon | 아테온
+Jetta | 제타
+Beetle | 비틀
+Phaeton | 페이톤
+Scirocco | 시로코
+Amarok | 아마록
+Atlas | 아틀라스
+Caddy | 캐디
+Multivan | 멀티밴
+Transporter | 트랜스포터
+Crafter | 크래프터
+Taycan | 타이칸
+Cayenne | 카이엔
+Macan | 마칸
+Panamera | 파나메라
+Cayman | 카이맨
+Boxster | 박스터
+Countryman | 컨트리맨
+Clubman | 클럽맨
+Cooper | 쿠퍼
+Aceman | 에이스맨
+Paceman | 페이스맨
+Camry | 캠리
+Corolla | 코롤라
+Prius | 프리우스
+Highlander | 하이랜더
+Land Cruiser | 랜드크루저
+RAV4 | 라브4 | rav4
+Mirai | 미라이
+Yaris | 야리스
+Avensis | 아벤시스
+Auris | 아우리스
+Aygo | 아이고
+Leaf | 리프
+Juke | 쥬크
+Qashqai | 캐시카이
+X-Trail | 엑스트레일
+Murano | 무라노
+Pathfinder | 패스파인더
+Ariya | 아리야
+Navara | 나바라
+Micra | 마이크라
+Cube | 큐브
+Accord | 어코드
+Civic | 시빅
+CR-V | CR-V | crv
+HR-V | HR-V | hrv
+Insight | 인사이트
+Jazz | 재즈
+Mustang | 머스탱
+Explorer | 익스플로러
+Ranger | 레인저
+Mondeo | 몬데오
+Focus | 포커스
+Fiesta | 피에스타
+Kuga | 쿠가
+Transit | 트랜짓
+Edge | 엣지
+Galaxy | 갤럭시
+Cherokee | 체로키
+Grand Cherokee | 그랜드 체로키
+Wrangler | 랭글러
+Renegade | 레니게이드
+Compass | 컴패스
+Avenger | 어벤저
+Patriot | 패트리어트
+Defender | 디펜더
+Discovery Sport | 디스커버리 스포츠
+Discovery | 디스커버리
+Freelander | 프리랜더
+Range Rover Sport | 레인지로버 스포츠
+Range Rover Evoque | 레인지로버 이보크
+Range Rover Velar | 레인지로버 벨라
+Range Rover | 레인지로버
+Escalade | 에스컬레이드
+Lyriq | 리릭
+Optiq | 옵틱
+Giulia | 줄리아
+Stelvio | 스텔비오
+Ghibli | 기블리
+Levante | 르반떼
+Quattroporte | 콰트로포르테
+Cullinan | 컬리넌
+Ghost | 고스트
+Phantom | 팬텀
+Wraith | 레이스
+Dawn | 던
+Outlander | 아웃랜더
+Lancer | 랜서
+Pajero | 파제로
+Eclipse Cross | 이클립스 크로스
+Forester | 포레스터
+Outback | 아웃백
+Legacy | 레거시
+Impreza | 임프레자
+Crosstrek | 크로스트렉
+Solterra | 솔테라
+Picasso | 피카소
+Berlingo | 베를링고
+Partner | 파트너
+Expert | 엑스퍼트
+Boxer | 박서
+Rifter | 리프터
+Cactus | 칵투스
+Octavia | 옥타비아
+Superb | 수퍼브
+Kodiaq | 코디악
+Atto 3 | 아토 3
+ATTO 2 | 아토 2
+DOLPHIN | 돌핀
+SEAL-U | 씰 U
+SEALION 7 | 씨라이언 7 | sealion7
+SEAL | 씰
+HAN | 한
+TANG | 탕
+Panda | 판다
+Freemont | 프리몬트
+Jimny | 짐니
+Vitara | 비타라
+Swift | 스위프트
+fortwo | 포투
+forfour | 포포
+Pick-up | 픽업
+Combi | 콤비
+Kombi | 콤비
+Van | 밴
+Lion's City | 라이온스 시티
+Lion's Intercity | 라이온스 인터시티
+[국내명]
+# 브랜드 | 영문 이름(정규식) | 시작 연도(* = 전체) | 국내명 | 별칭 | 국내 미판매는 '-'
+Hyundai | ^Elantra | 2000 | 아반떼 XD | avante
+Hyundai | ^Genesis$ | 2011 | 제네시스 쿠페 (BK)
+Hyundai | ^Genesis$ | 2014 | 제네시스 (DH) | g80
+Hyundai | ^H-1$ | * | 그랜드 스타렉스 (TQ) | starex 스타렉스
+Hyundai | ^H-350 Cargo | * | 쏠라티 화물 | solati
+Hyundai | ^H-350 Bus | * | 쏠라티 버스 | solati
+Hyundai | ^i10 | * | - | 아이텐
+Hyundai | ^i20 | * | - | 아이트웬티
+Hyundai | ^ix20 | * | -
+Hyundai | ^BAYON | * | - | 바이욘
+Hyundai | ^IONIQ 3 | * | - | 아이오닉 3
+Hyundai | ^i30 | 2008 | i30 (FD) | 아이써티
+Hyundai | ^i30 | 2012 | i30 (GD) | 아이써티
+Hyundai | ^i30 | 2013 | i30 (GD) | 아이써티
+Hyundai | ^i30 | 2017 | i30 (PD) | 아이써티
+Hyundai | ^i30 | 2024 | - | 아이써티
+Hyundai | ^i40 | * | i40 (VF) | 아이포티 살룬
+Hyundai | ^Ioniq Hybrid | * | 아이오닉 하이브리드 (AE)
+Hyundai | ^Ioniq Electric | * | 아이오닉 일렉트릭 (AE) | 전기차
+Hyundai | ^Ioniq Plug | * | 아이오닉 플러그인 하이브리드 (AE)
+Hyundai | ^IONIQ 5 N | * | 아이오닉 5 N (NE1 N) | 전기차
+Hyundai | ^IONIQ 5$ | * | 아이오닉 5 (NE) | 전기차
+Hyundai | ^IONIQ 6 | * | 아이오닉 6 (CE) | 전기차
+Hyundai | ^IONIQ 9 | * | 아이오닉 9 (ME) | 전기차
+Hyundai | ^ix35 FCEV | * | 투싼ix 수소전기차 (LM) | 투싼 tucson 수소차
+Hyundai | ^ix35$ | * | 투싼ix (LM) | 투싼 tucson
+Hyundai | ^KONA Electric | 2018 | 코나 일렉트릭 (OS) | 전기차
+Hyundai | ^KONA Hybrid | 2018 | 코나 하이브리드 (OS)
+Hyundai | ^KONA$ | 2017 | 코나 (OS)
+Hyundai | ^KONA Electric | 2023 | 코나 일렉트릭 (SX2) | 전기차
+Hyundai | ^KONA HEV | 2023 | 코나 하이브리드 (SX2)
+Hyundai | ^KONA$ | 2023 | 코나 (SX2)
+Hyundai | ^NEXO | 2018 | 넥쏘 (FE) | 넥소 수소차
+Hyundai | ^NEXO | 2025 | 넥쏘 (NH2) | 넥소 수소차
+Hyundai | ^Grand Santa Fe | * | 맥스크루즈 (NC) | 싼타페 maxcruz
+Hyundai | ^Santa Fe$ | 2006 | 싼타페 (CM) | 산타페 santafe
+Hyundai | ^Santa Fe$ | 2012 | 싼타페 (DM) | 산타페 santafe
+Hyundai | ^Santa Fe$ | 2018 | 싼타페 (TM) | 산타페 santafe
+Hyundai | ^Santa Fe$ | 2024 | 싼타페 하이브리드 (MX5) | 산타페 santafe
+Hyundai | ^Santa Fe Plug | 2024 | 싼타페 플러그인 하이브리드 (MX5) | 산타페 santafe
+Hyundai | ^Tucson$ | 2015 | 투싼 (TL)
+Hyundai | ^Tucson$ | 2019 | 투싼 (TL)
+Hyundai | ^TUCSON$ | 2020 | 투싼 (NX4)
+Hyundai | ^TUCSON HEV | * | 투싼 하이브리드 (NX4)
+Hyundai | ^TUCSON PHEV | * | 투싼 플러그인 하이브리드 (NX4)
+Hyundai | ^Veloster | * | 벨로스터 (FS)
+Hyundai | ^XCIENT | * | 엑시언트 수소전기트럭 (QZ) | 수소차 트럭
+Hyundai | ^INSTER | * | 캐스퍼 일렉트릭 (AX1) | casper 인스터 전기차
+Kia | ^Carens | 2006 | 뉴 카렌스 (UN)
+Kia | ^Carens | 2013 | 올 뉴 카렌스 (RP)
+Kia | ^Carnival | 2006 | 그랜드 카니발 (VQ) | sedona
+Kia | ^(Cee'd|Ceed|ProCeed|XCeed) | * | - | 씨드
+Kia | ^Venga | * | - | 벤가
+Kia | ^K4 | * | - | 케이4
+Kia | ^EV2 | * | - | 이브이2
+Kia | ^Optima Hybrid | 2012 | K5 하이브리드 (TF) | 옵티마 케이5
+Kia | ^Optima$ | 2012 | K5 (TF) | 옵티마 케이5
+Kia | ^Optima$ | 2016 | K5 (JF) | 옵티마 케이5
+Kia | ^Optima Plug | 2016 | K5 플러그인 하이브리드 (JF) | 옵티마 케이5
+Kia | ^Optima SW | * | - | k5 옵티마 왜건
+Kia | ^Picanto | 2011 | 모닝 (TA) | morning 피칸토
+Kia | ^Picanto | 2017 | 모닝 (JA) | morning 피칸토
+Kia | ^Rio | 2011 | 프라이드 (UB) | pride 리오
+Kia | ^Rio | 2017 | - | 프라이드 pride 리오
+Kia | ^Sorento$ | 2009 | 쏘렌토 R (XM) | 소렌토
+Kia | ^Sorento$ | 2014 | 쏘렌토 (UM) | 소렌토
+Kia | ^Sorento$ | 2020 | 쏘렌토 (MQ4) | 소렌토
+Kia | ^Sorento HEV | * | 쏘렌토 하이브리드 (MQ4) | 소렌토
+Kia | ^Sorento PHEV | * | 쏘렌토 플러그인 하이브리드 (MQ4) | 소렌토
+Kia | ^Soul EV | * | 쏘울 EV (PS) | 소울 전기차
+Kia | ^e-Soul | * | 쏘울 EV (SK3) | 소울 부스터 전기차
+Kia | ^Soul$ | 2009 | 쏘울 (AM) | 소울
+Kia | ^Soul$ | 2014 | 쏘울 (PS) | 소울
+Kia | ^Sportage$ | 2010 | 스포티지 R (SL)
+Kia | ^Sportage$ | 2016 | 스포티지 (QL)
+Kia | ^Sportage Mild | * | 스포티지 (QL)
+Kia | ^Sportage$ | 2020 | 스포티지 (NQ5)
+Kia | ^Sportage HEV | * | 스포티지 하이브리드 (NQ5)
+Kia | ^Sportage PHEV | * | 스포티지 플러그인 하이브리드 (NQ5)
+Kia | ^Stinger | * | 스팅어 (CK)
+Kia | ^Stonic | * | 스토닉 (YB)
+Kia | ^Niro Hybrid | 2016 | 니로 하이브리드 (DE)
+Kia | ^Niro Hybrid | 2018 | 니로 하이브리드 (DE)
+Kia | ^Niro Plug-in Hybrid | 2017 | 니로 플러그인 하이브리드 (DE)
+Kia | ^Niro Hybrid | 2022 | 니로 하이브리드 (SG2)
+Kia | ^Niro Plug-in Hybrid | 2022 | 니로 플러그인 하이브리드 (SG2)
+Kia | ^e-Niro | 2019 | 니로 EV (DE) | 전기차
+Kia | ^e-Niro | 2022 | 니로 EV (SG2) | 전기차
+Kia | ^EV3 | * | EV3 (SV) | 이브이3 전기차
+Kia | ^EV4 | * | EV4 (CT1) | 이브이4 전기차
+Kia | ^EV5 | * | EV5 (OV1) | 이브이5 전기차
+Kia | ^EV6 | * | EV6 (CV) | 이브이6 전기차
+Kia | ^EV9 | * | EV9 (MV) | 이브이9 전기차
+Kia | ^PV5 Cargo | * | PV5 카고 (SW1) | 피브이5 전기차
+Kia | ^PV5 Passenger | * | PV5 패신저 (SW1) | 피브이5 전기차
+Kia | ^Seltos | 2026 | 셀토스 (SP3)
+SsangYong | ^Actyon Sports | * | 코란도 스포츠 | 액티언스포츠 korando
+SsangYong | ^Actyon$ | * | 액티언
+SsangYong | ^Korando | 2010 | 코란도 C
+SsangYong | ^Korando | 2017 | 코란도 C
+SsangYong | ^Korando | 2019 | 코란도 (C300) | 뷰티풀코란도
+SsangYong | ^Kyron | * | 카이런
+SsangYong | ^Rexton W | * | 렉스턴 W
+SsangYong | ^Rexton$ | * | G4 렉스턴 | 올뉴렉스턴
+SsangYong | ^Rodius | * | 코란도 투리스모 | 로디우스 korando
+SsangYong | ^Tivoli | * | 티볼리
+SsangYong | ^XLV | * | 티볼리 에어 | tivoli
+Genesis | ^GV60 | * | GV60 (JW) | 전기차
+Genesis | ^GV70 | * | GV70 (JK)
+Genesis | ^GV80 | * | GV80 (JX)
+Genesis | ^G80 | * | G80 (RG3)
+Genesis | ^G70 | 2021 | G70 (IK)
+Renault | ^Captur$ | 2013 | QM3 | 캡처
+Renault | ^Captur$ | 2016 | QM3 | 캡처
+Renault | ^Captur | 2019 | 캡처 | 캡쳐
+Renault | ^Koleos | 2008 | QM5 | 꼴레오스 콜레오스
+Renault | ^Koleos | 2016 | QM6 | 꼴레오스 콜레오스
+Renault | ^Fluence ZE | * | SM3 Z.E. | 플루언스 전기차
+Renault | ^Fluence$ | * | SM3 | 플루언스
+Renault | ^Talisman | * | SM6 | 탈리스만
+Renault | ^Arkana | * | XM3 · 아르카나
+Renault | ^Clio$ | 2012 | 클리오
+Renault | ^Master | * | 마스터 | 캠핑카
+Renault | ^Twizy | * | 트위지 | 전기차
+Renault | ^ZOE | * | 조에 | 전기차
+Renault | ^Scenic E-Tech | * | 세닉 E-Tech | 전기차
+Chevrolet | ^Aveo | * | 아베오
+Chevrolet | ^Captiva | * | 캡티바
+Chevrolet | ^Cruze | * | 크루즈 | 라세티프리미어
+Chevrolet | ^Malibu | * | 말리부
+Chevrolet | ^Orlando | * | 올란도
+Chevrolet | ^Spark | 2010 | 스파크 | 마티즈크리에이티브 마티즈
+Chevrolet | ^Trax | * | 트랙스
+Chevrolet | ^Volt | * | 볼트 (VOLT)
+Chevrolet | ^Camaro | * | 카마로
+Chevrolet | ^Corvette | * | 콜벳 | 코르벳
+[자료 없음]
+# 국내에서 흔하지만 세 곳 어디에도 시트가 없는 차종. 검색했을 때 "없다"고 분명히 알려 준다.
+현대 | 아반떼 가솔린·LPG (HD·MD·AD·CN7) | avante | 2006
+현대 | 쏘나타 가솔린·LPG 전 세대 | 소나타 sonata 택시
+현대 | 그랜저 가솔린·LPG·디젤 전 세대 | grandeur
+현대 | 팰리세이드 가솔린·디젤 | palisade 펠리세이드 | 2018
+현대 | 싼타페 가솔린 (MX5) | 산타페 santafe | 2023
+현대 | 캐스퍼 가솔린 | casper | 2021
+현대 | 베뉴 | venue | 2019
+현대 | 엑센트 · 베르나 | accent verna
+현대 | 스타리아 디젤·LPG | staria | 2021
+현대 | 포터 2 디젤·LPG | porter 트럭
+현대 | 베라크루즈 · 테라칸 · 에쿠스 · 아슬란 | veracruz equus
+현대 | 마이티 · 메가트럭 · 파비스 · 엑시언트 디젤 | mighty pavise 트럭 화물차
+현대 | 유니버스 · 에어로시티 · 카운티 (디젤·CNG) | 버스 universe county
+제네시스 | G90 · EQ900 | genesis
+기아 | K3 · 포르테 | 케이3 forte
+기아 | K5 가솔린·LPG (DL3) | 케이5 택시 | 2019
+기아 | K7 · K8 가솔린·LPG | 케이7 케이8
+기아 | K9 · 오피러스 | 케이9
+기아 | 레이 가솔린 | ray
+기아 | 셀토스 1세대 (SP2) | seltos | 2019
+기아 | 카니발 가솔린·디젤 (YP·KA4) | carnival | 2014
+기아 | 모하비 | mohave
+기아 | 타스만 | tasman 픽업 | 2025
+기아 | 봉고 3 디젤·LPG | bongo 트럭
+KG모빌리티 | 토레스 가솔린 · 액티언 (2024~) | torres 쌍용 kgm | 2022
+KG모빌리티 | 렉스턴 스포츠 · 무쏘 · 무쏘 EV | rexton musso 쌍용 kgm 픽업
+KG모빌리티 | 체어맨 | chairman 쌍용
+르노코리아 | SM5 · SM7 | 르노삼성
+르노코리아 | 그랑 콜레오스 | grand koleos 르노삼성 | 2024
+쉐보레 | 스파크 2세대 (2015~) | spark 한국지엠 | 2015
+쉐보레 | 트랙스 크로스오버 (2023~) | trax 한국지엠 | 2023
+쉐보레 | 트레일블레이저 | trailblazer 한국지엠 | 2020
+쉐보레 | 이쿼녹스 · 트래버스 · 타호 · 콜로라도 | equinox traverse 한국지엠
+쉐보레 | 다마스 · 라보 | damas labo 한국지엠 트럭
+타타대우 | 프리마 · 노부스 · 더쎈 (디젤) | 트럭 화물차
