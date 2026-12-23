@@ -33,6 +33,8 @@ header .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
 #dock svg{width:44px;height:28px;padding:2px 0;border-radius:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #dock [aria-current] svg{background:var(--key);color:var(--onkey)}#dock button:active svg{background:var(--line)}#dock button:disabled{opacity:.32;cursor:default}
 body{padding-bottom:60px}
+#dTop{position:fixed;right:14px;bottom:74px;z-index:6;display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);box-shadow:0 3px 14px #0003;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#dTop.on{opacity:1;visibility:visible}#dTop svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 main{padding-bottom:32px;min-height:70vh}
 /* 브랜드 화면에서는 검색창 대신 뒤로 가기·브랜드 이름·동력원이 위에 남는다. */
@@ -68,6 +70,9 @@ em{font-style:normal;font-weight:700;font-size:12.5px;background:var(--key);colo
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:22px;width:min(460px,calc(100% - 32px));max-height:86dvh;overflow:auto}dialog::backdrop{background:#000a}
 .dbar{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:12px 20px;font-size:18px}
 .dbar button,#ack{min-height:48px;padding:0 20px;border:0;border-radius:12px;background:var(--key);color:var(--onkey);font-weight:700}
+.seg{margin:0;padding:6px 20px 24px;border:0}.seg legend{padding:0;font-weight:700;font-size:15px}.seg p{margin:10px 0 0;font-size:14px;color:var(--dim)}
+.seg div{display:flex;margin-top:10px;padding:4px;border-radius:16px;background:var(--bg)}.seg label{flex:1;position:relative;cursor:pointer}.seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:46px;border-radius:12px;font-weight:700;font-size:15px;transition:background .2s}.seg input:checked+span{background:var(--key);color:var(--onkey)}.seg input:focus-visible+span{outline:3px solid #2f7dff;outline-offset:2px}
 dialog .lg{padding:0 20px 24px}#ask{padding:26px;text-align:center}#ask svg{width:40px;height:40px}#ask h2{margin:8px 0}#ask p{text-align:left;margin:0 0 20px}#ack{width:100%}
 .lg h2{font-size:15px;margin:18px 0 4px}.lg ul{list-style:none;margin:0;padding:0}
 .lg li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:5px 0}.lg svg{width:44px;height:44px;background:#fff;border-radius:6px;padding:3px}
@@ -97,4 +102,4 @@ dialog .lg{padding:0 20px 24px}#ask{padding:26px;text-align:center}#ask svg{widt
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo:has(+.dk){display:none}:root:not([data-theme=light]) .dk{display:block}}
 :root[data-theme=dark] .logo:has(+.dk){display:none}:root[data-theme=dark] .dk{display:block}
 @media(prefers-reduced-motion:reduce){#kind i,#kind span{transition:none}}
-@media print{header,.vbar,#dock,#msg,.vside,footer,.docs{display:none!important}}
+@media print{header,.vbar,#dock,#dTop,#msg,.vside,footer,.docs{display:none!important}}

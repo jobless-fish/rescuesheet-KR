@@ -25,6 +25,15 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="font/pretendard-Medium.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="font/pretendard-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// 설정에서 고른 화면 밝기를 화면이 그려지기 전에 입힌다. 고르지 않았으면 기기 설정을 따른다.
+function paintTheme(t) {
+  const C = { light: '#f2f3f5', dark: '#101214' }, r = document.documentElement, m = document.querySelectorAll('meta[name=theme-color]');
+  if (C[t]) r.dataset.theme = t; else delete r.dataset.theme;
+  m[0].content = C[t] || C.light; m[1].content = C[t] || C.dark;
+}
+try { paintTheme(JSON.parse(localStorage.getItem('rs.theme'))); } catch { /* 저장이 막힌 환경 */ }
+</script>
 <link rel="stylesheet" href="style.css">
 <link rel="modulepreload" href="lib/search.js"><link rel="modulepreload" href="lib/icons.js">
 <link rel="preload" href="data/index.json" as="fetch" crossorigin>
@@ -33,7 +42,7 @@
 <header id="top"><div class="wrap">
   <form id="form" role="search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
-    <input id="q" type="search" placeholder="차 이름 검색" aria-label="차 이름, 초성, 연식으로 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <input id="q" type="search" placeholder="검색" aria-label="차 이름, 초성, 연식으로 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
   </form>
   <button id="kind" type="button" role="switch" aria-checked="false" aria-label="트럭·버스 보기"><i></i>
     <span><svg viewBox="0 0 48 24"><path d="M3 17v-4c0-1.5 1-2.3 2.5-2.600L12 9l5-4.200C18 4 19.200 3.700 20.500 3.700h8c1.600 0 3 .5 4.200 1.500L37 9l5.500 1.300c1.600.4 2.500 1.400 2.500 3V17c0 .8-.5 1.300-1.300 1.300H41a5 5 0 0 0-9.800 0H17.300a5 5 0 0 0-9.800 0H4.300C3.500 18.300 3 17.800 3 17zM15.500 9H23V6h-2.300c-.8 0-1.500.2-2.100.7zM25 9h8.500l-2.700-2.300c-.6-.5-1.300-.7-2.100-.7H25z"/><circle cx="12.400" cy="18.800" r="3.200"/><circle cx="36.100" cy="18.800" r="3.200"/></svg>일반차</span>
@@ -42,14 +51,16 @@
 <main id="list" class="wrap"><div id="out" aria-live="polite"><p class="wait">차량 목록을 불러오는 중입니다…</p></div></main>
 <footer class="wrap" id="foot"></footer>
 <section id="view" hidden></section>
+<button type="button" id="dTop" aria-label="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.5M6 11.5l6-6 6 6"/></svg></button>
 <nav id="dock" aria-label="화면 이동"><div>
   <button type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>뒤로</button>
-  <button type="button" id="dHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7V19.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>홈</button>
   <button type="button" id="dFind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>검색</button>
+  <button type="button" id="dHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7V19.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>홈</button>
   <button type="button" id="dLegend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12zM12 8.5v4M12 15.3v.1"/></svg>기호표</button>
-  <button type="button" id="dTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14M12 20V9M7 13.5l5-5 5 5"/></svg>맨 위</button>
+  <button type="button" id="dSet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 10.3L20.9 10.6L20.9 13.4L18.4 13.7L17.7 15.3L19.3 17.3L17.3 19.3L15.3 17.7L13.7 18.4L13.4 20.9L10.6 20.9L10.3 18.4L8.7 17.7L6.7 19.3L4.7 17.3L6.3 15.3L5.6 13.7L3.1 13.4L3.1 10.6L5.6 10.3L6.3 8.7L4.7 6.7L6.7 4.7L8.7 6.3L10.3 5.6L10.6 3.1L13.4 3.1L13.7 5.6L15.3 6.3L17.3 4.7L19.3 6.7L17.7 8.7z"/><circle cx="12" cy="12" r="2.6"/></svg>설정</button>
 </div></nav>
 <dialog id="legend" aria-label="그림기호표"></dialog>
+<dialog id="set" aria-label="설정"></dialog>
 <dialog id="ask" aria-labelledby="askT"></dialog>
 <noscript><p class="wrap">이 도구를 쓰려면 자바스크립트를 켜야 합니다.</p></noscript>
 <script type="module" src="app.js"></script>

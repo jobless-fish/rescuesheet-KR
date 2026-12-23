@@ -1,5 +1,5 @@
 // 화면과 차량 목록을 기기에 저장해 통신이 없어도 열리게 한다. 파일을 바꾸면 V 값을 올린다.
-const V = 'app-2026-12-23-25', KEEP = 'sheets-v2', GUIDES = 'https://raw.githubusercontent.com/jobless-fish/rescuesheet-KR/guides/pages/';
+const V = 'app-2026-12-23-26', KEEP = 'sheets-v2', GUIDES = 'https://raw.githubusercontent.com/jobless-fish/rescuesheet-KR/guides/pages/';
 // 고쳐서 다시 만든 그림. 기기에 남은 옛 사본을 지워 새로 받게 한다.
 const FIXED = ['sheets/55bc79f6fb/1.webp', 'img/logo/alfa-romeo.webp', 'img/logo/alfa-romeo-d.webp', 'img/logo/mazda-d.webp', 'img/logo/suzuki-d.webp', 'sheets/2e5f28d739/1.webp', 'sheets/4f1f1ed58c/1.webp', 'sheets/4f1f1ed58c/2.webp', 'sheets/4ff4d13fce/1.webp', 'sheets/a30cad9f9b/1.webp', 'sheets/a30cad9f9b/2.webp', 'sheets/c347335454/1.webp'];
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'lib/search.js', 'lib/icons.js', 'lib/viewer.js', 'lib/sections.js', 'font/pretendard-Medium.woff2', 'font/pretendard-SemiBold.woff2', 'font/pretendard-Bold.woff2', 'data/index.json', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];

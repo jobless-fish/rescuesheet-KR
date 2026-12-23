@@ -21,6 +21,16 @@ export function openLegend() {
   d.showModal();
 }
 
+function openSettings() {
+  const d = $('set'), now = store.get('theme', '') || '';
+  d.innerHTML = `<div class="dbar"><b>설정</b><button type="button" id="closeSet">닫기</button></div>
+    <fieldset class="seg"><legend>화면 밝기</legend><div>${[['', '기기 설정'], ['light', '밝게'], ['dark', '어둡게']].map(([v, n]) => `<label><input type="radio" name="theme" value="${v}"${v === now ? ' checked' : ''}><span>${n}</span></label>`).join('')}</div><p>기기 설정은 휴대폰의 밝은 모드와 어두운 모드를 그대로 따릅니다.</p></fieldset>`;
+  $('closeSet').onclick = () => d.close();
+  d.onclick = e => { if (e.target === d) d.close(); };
+  d.onchange = e => { store.set('theme', e.target.value); window.paintTheme?.(e.target.value); };
+  d.showModal();
+}
+
 const years = (a, b) => b && b < 9999 ? (a === b ? `${a}년식` : `${a}~${b}년식`) : a ? `${a}년식부터` : '';
 const guideYear = y => { if (!y.includes('~')) return y; const [a, b] = y.split('~'); return a ? years(+a, +b || 0) : `${b}년식까지`; };
 const ym = n => `${n / 100 | 0}.${String(n % 100).padStart(2, '0')}`;
@@ -145,8 +155,10 @@ function up() {
 }
 function dock() {
   const h = hash(), home = !isDoc(h) && st.brand < 0 && !st.q.trim();
-  $('dBack').disabled = home; $('dHome').toggleAttribute('aria-current', home); $('dTop').disabled = scrollY < 200;
+  $('dBack').disabled = home; $('dHome').toggleAttribute('aria-current', home); topBtn();
 }
+// 전체의 20% 넘게 내려가면 맨 위 단추를 띄운다. 조금만 넘치는 짧은 화면에서는 띄우지 않는다.
+function topBtn() { const max = document.documentElement.scrollHeight - innerHeight; $('dTop').classList.toggle('on', max > innerHeight / 2 && scrollY >= max * .2); }
 async function route(e) {
   if (e && trail[cur]) trail[cur].y = scrollY;
   const h = hash(), s = spec(h); track(h); const me = trail[cur];
@@ -191,11 +203,11 @@ async function boot() {
   K.addEventListener('click', () => { if (slid) slid = false; else setKind(!st.big); });
   // 시트 안에서 구조 시트와 대응 가이드를 오가는 것은 같은 화면으로 친다. 뒤로 가면 바로 목록이 나온다.
   $('view').addEventListener('click', e => { const a = e.target.closest('.docs a'); if (a) { e.preventDefault(); go(a.hash.slice(1), true); } });
-  $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dTop').onclick = () => scrollTo(0, 0);
+  $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dSet').onclick = openSettings; $('dTop').onclick = () => scrollTo(0, 0);
   $('dHome').onclick = () => { if ($('dHome').hasAttribute('aria-current')) scrollTo(0, 0); else go('home'); };
   // 자판은 누른 바로 그 순간에만 띄울 수 있어(아이폰) 화면을 바꾸기 전에 검색창부터 잡는다.
   $('dFind').onclick = () => { const doc = isDoc(hash()); $('top').hidden = false; $('q').focus({ preventScroll: true }); $('q').select(); if (doc) go('home'); else scrollTo(0, 0); };
-  addEventListener('scroll', () => { $('dTop').disabled = scrollY < 200; }, { passive: true });
+  addEventListener('scroll', topBtn, { passive: true });
   addEventListener('hashchange', route);
   await route();
   if (!store.get('ack', 0)) { const d = $('ask');
