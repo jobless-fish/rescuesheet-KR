@@ -47,8 +47,8 @@ const base = 'https://api.rescue.euroncap.com/euro-rescue/rescue-documents/';
 
 // 유럽 목록에 없거나 유럽 목록보다 새 판인 시트(sources/own.json). add는 차를 더하고, swap은 그 차의 옛 문서(old, 원본 경로의 앞부분)를 새 판으로 바꾼다.
 // 유럽 목록에 다른 판이 새로 올라오면 old와 경로가 달라 그대로 남으므로, 둘을 견주어 own.json에서 지우면 된다.
-const own = JSON.parse(await read('sources/own.json')), OWN = new Set();
-const mine = o => { const p = 'own/' + o.doc[0]; copies[p] = o.doc; OWN.add(o.doc[0]); return { type: 'Rescue Sheet', language: o.lang, url: base + p, timestamp: Date.UTC(o.ym / 100 | 0, o.ym % 100 - 1, 15) / 1000 }; };
+const own = JSON.parse(await read('sources/own.json')), OWN = new Map();
+const mine = o => { const p = 'own/' + o.doc[0]; copies[p] = o.doc; OWN.set(o.doc[0], o.src || 1); return { type: 'Rescue Sheet', language: o.lang, url: base + p, timestamp: Date.UTC(o.ym / 100 | 0, o.ym % 100 - 1, 15) / 1000 }; };
 for (const o of own.add) {
   let m = models.find(m => m.make_name === o.make && m.name.trim() === o.model); if (!m) models.push(m = { make_name: o.make, name: o.model, variants: [] });
   m.variants.push({ id: o.id, name: o.name, body_type: o.body, doors: o.doors, powertrain: o.pt, build_year_from: String(o.from), build_year_until: o.until, picture_url: `${o.pic}.webp`, note: o.note, documents: [mine(o)] });
@@ -68,7 +68,7 @@ function pick(docs, type) {
       if (!k.url.startsWith(base)) throw new Error('예상 밖 문서 주소: ' + k.url);
       const p = k.url.slice(base.length), c = copies[p]; if (!c) miss.add(p); // 사본이 없으면 원본 경로를 남겨 원본 서버에서 바로 읽는다
       const ym = +new Date(k.timestamp * 1000).toISOString().slice(0, 7).replace('-', '');
-      return c ? [lang, c[0], ym, ...c.slice(1), ...(OWN.has(c[0]) ? [0, 1] : [])] : [lang, p, ym];
+      return c ? [lang, c[0], ym, ...c.slice(1), ...(OWN.has(c[0]) ? [0, OWN.get(c[0])] : [])] : [lang, p, ym];
     });
 }
 // 차종 묶음 제목. 한글 낱말로 바꿀 수 있으면 바꾼다.

@@ -61,7 +61,15 @@
   {"id":90059,"make":"Genesis","model":"GV70 Electrified","name":"GV70 Electrified","from":2024,"body":"SUV","doors":5,"pt":"Electric","pic":"bf77307b","note":"부분변경 뒤 차. 국내는 2025년부터","lang":"EN","ym":202506,"doc":["bf77307b63",4,730,1.44]},
   {"id":90060,"make":"Chevrolet","model":"Malibu","name":"Malibu Hybrid","from":2016,"until":2020,"body":"Sedan","doors":4,"pt":"Hybrid","pic":"8d4cec9d","note":"미국 시트","lang":"EN","ym":201808,"doc":["8d4cec9d2b",2,323,1.41]},
   {"id":90061,"make":"Chevrolet","model":"Traverse","name":"Traverse","from":2021,"until":2024,"body":"SUV","doors":5,"pt":"Gasoline/Diesel","pic":"c5266ca9","note":"북미 시트. 국내는 2019년부터","lang":"EN","ym":202409,"doc":["c5266ca977",1,73,1.29]},
-  {"id":90062,"make":"Renault","model":"Latitude","name":"Latitude","from":2011,"body":"Sedan","doors":4,"pt":"Gasoline/Diesel","pic":"5b595552","note":"해외명 래티튜드. 국내는 2010년부터","lang":"DE","ym":201204,"doc":["5b595552b6",1,100,1.42]}
+  {"id":90062,"make":"Renault","model":"Latitude","name":"Latitude","from":2011,"body":"Sedan","doors":4,"pt":"Gasoline/Diesel","pic":"5b595552","note":"해외명 래티튜드. 국내는 2010년부터","lang":"DE","ym":201204,"doc":["5b595552b6",1,100,1.42]},
+  {"id":90063,"make":"Hyundai","model":"Palisade","name":"Palisade","from":2020,"until":2022,"body":"SUV","doors":5,"pt":"Gasoline/Diesel","pic":"881a8072","note":"앞좌석 센터 에어백이 없는 차. 시트 기준은 2020년 9월 이후","src":"ANCAP","lang":"EN","ym":202203,"doc":["881a80729f",4,420,1.4]},
+  {"id":90064,"make":"Hyundai","model":"Palisade","name":"Palisade","from":2022,"until":2025,"body":"SUV","doors":5,"pt":"Gasoline/Diesel","pic":"1435b4f1","note":"부분변경 뒤 차. 앞좌석 센터 에어백 있음","src":"ANCAP","lang":"EN","ym":202203,"doc":["1435b4f148",4,405,1.4]},
+  {"id":90065,"make":"Hyundai","model":"Elantra","name":"i30 Sedan","from":2023,"until":2026,"body":"Sedan","doors":4,"pt":"Gasoline/Diesel","pic":"752d7cee","note":"호주 2.0 휘발유 시트. 국내 1.6 휘발유·LPG는 엔진과 연료탱크가 다를 수 있음","src":"ANCAP","lang":"EN","ym":202403,"doc":["752d7cee56",3,377,1.4]},
+  {"id":90066,"make":"Hyundai","model":"Elantra","name":"i30 Sedan N","from":2023,"until":2026,"body":"Sedan","doors":4,"pt":"Gasoline/Diesel","pic":"920b49be","src":"ANCAP","lang":"EN","ym":202403,"doc":["920b49be94",3,373,1.4]},
+  {"id":90067,"make":"Hyundai","model":"Staria","name":"Staria Van","from":2021,"body":"Van","doors":5,"pt":"Gasoline/Diesel","pic":"eb24f6c4","note":"5인승 화물차. LPG 차는 연료탱크가 다름","src":"ANCAP","lang":"EN","ym":202107,"doc":["eb24f6c49d",4,461,1.4]},
+  {"id":90068,"make":"Kia","model":"Carnival","name":"Carnival","from":2020,"until":2023,"body":"MPV","doors":5,"pt":"Gasoline/Diesel","pic":"5a691271","note":"부분변경 전 차","src":"ANCAP","lang":"EN","ym":202010,"doc":["5a69127124",4,436,1.4]},
+  {"id":90069,"make":"Kia","model":"Tasman","name":"Tasman","from":2025,"body":"Pick-up","doors":4,"pt":"Gasoline/Diesel","pic":"571ff9b0","note":"호주 경유차 시트. 국내는 휘발유","src":"ANCAP","lang":"EN","ym":202507,"doc":["571ff9b015",4,513,1.44]},
+  {"id":90070,"make":"Tesla","model":"Model Y","name":"Model Y L","from":2025,"body":"SUV","doors":5,"pt":"Electric","pic":"69f92944","note":"6인승","src":"ANCAP","lang":"EN","ym":202602,"doc":["69f9294455",5,635,1.41]}
  ],
  "swap":[
   {"car":2137,"old":"en/fdf01754-0570-4b91-817a-b594d3112588","lang":"EN","ym":202603,"doc":["af7354768d",4,649,1.44]},
