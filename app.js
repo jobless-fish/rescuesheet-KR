@@ -1,5 +1,6 @@
 import { prepare, search, byKind } from './lib/search.js';
 import { icon, diamond, PT, LEGEND } from './lib/icons.js';
+import { openSettings } from './lib/settings.js';
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -9,7 +10,7 @@ const LANG = { EN: '영어', DE: '독일어', FR: '프랑스어', ES: '스페인
 const lang = l => LANG[l] ?? '기타 언어';
 try { localStorage.removeItem('rs.recent'); } catch { /* 예전에 쓰던 '최근 본 시트' 기록 */ }
 const st = { q: '', pt: '', brand: -1, big: false, max: 40 };
-let D, IX;
+let D, IX, saving = false;
 
 export const legendHtml = () => `<div class="lg"><h2>동력원 — 차 사진 옆 마름모</h2><ul>${Object.keys(PT).map(p => `<li>${diamond(p)}<span><b>${PT[p]}</b></span></li>`).join('')}</ul>` + LEGEND.map(([t, l]) => `<h2>${t}</h2><ul>` + l.map(([i, n, d]) => `<li>${icon(i)}<span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span></li>`).join('') + '</ul>').join('')
   + '<p class="tip">ISO 17840 기호를 단순화해 그렸습니다. 2015년 전후의 옛 시트는 모양과 색이 조금 다를 수 있습니다.</p></div>';
@@ -18,16 +19,6 @@ export function openLegend() {
   d.innerHTML = `<div class="dbar"><b>그림기호표</b><button type="button" id="closeLg">닫기</button></div>${legendHtml()}`;
   $('closeLg').onclick = () => d.close();
   d.onclick = e => { if (e.target === d) d.close(); };
-  d.showModal();
-}
-
-function openSettings() {
-  const d = $('set'), now = store.get('theme', '') || '';
-  d.innerHTML = `<div class="dbar"><b>설정</b><button type="button" id="closeSet">닫기</button></div>
-    <fieldset class="seg"><legend>화면 밝기</legend><div>${[['', '기기 설정'], ['light', '밝게'], ['dark', '어둡게']].map(([v, n]) => `<label><input type="radio" name="theme" value="${v}"${v === now ? ' checked' : ''}><span>${n}</span></label>`).join('')}</div><p>기기 설정은 휴대폰의 밝은 모드와 어두운 모드를 그대로 따릅니다.</p></fieldset>`;
-  $('closeSet').onclick = () => d.close();
-  d.onclick = e => { if (e.target === d) d.close(); };
-  d.onchange = e => { store.set('theme', e.target.value); window.paintTheme?.(e.target.value); };
   d.showModal();
 }
 
@@ -116,9 +107,9 @@ async function keep(r) {
   const m = $('keepMsg'), b = $('keep'), mb = Math.round(kb / 1000); m.hidden = false;
   m.innerHTML = `시트 ${seen.size}건, 약 ${mb}MB를 이 기기에 저장합니다. <button type="button" id="keepGo">저장 시작</button>`;
   $('keepGo').onclick = async () => {
-    b.disabled = true; const c = await caches.open('sheets-v2'), L = [...U]; let i = 0, ok = 0, bad = 0; navigator.storage?.persist?.().catch(() => {});
+    b.disabled = saving = true; const c = await caches.open('sheets-v2'), L = [...U]; let i = 0, ok = 0, bad = 0; navigator.storage?.persist?.().catch(() => {});
     await Promise.all(Array.from({ length: 6 }, async () => { while (i < L.length) { const u = L[i++]; try { if (!await c.match(u)) { const q = await fetch(u); if (!q.ok) throw 0; await c.put(u, q); } ok++; } catch { bad++; } if ((ok + bad) % 10 === 0) m.textContent = `저장 중 ${Math.round((ok + bad) / L.length * 100)}%`; } }));
-    m.textContent = bad ? `${bad}개 파일을 저장하지 못했습니다. 저장 공간과 통신을 확인하고 다시 눌러 주세요.` : `저장했습니다. ${bname(st.brand)} 시트 ${seen.size}건은 통신이 끊겨도 열립니다.`; b.disabled = false; if (!bad) setTimeout(() => { m.hidden = true; }, 8000);
+    saving = false; m.textContent = bad ? `${bad}개 파일을 저장하지 못했습니다. 저장 공간과 통신을 확인하고 다시 눌러 주세요.` : `저장했습니다. ${bname(st.brand)} 시트 ${seen.size}건은 통신이 끊겨도 열립니다.`; b.disabled = false; if (!bad) setTimeout(() => { m.hidden = true; }, 8000);
   };
 }
 
@@ -203,7 +194,7 @@ async function boot() {
   K.addEventListener('click', () => { if (slid) slid = false; else setKind(!st.big); });
   // 시트 안에서 구조 시트와 대응 가이드를 오가는 것은 같은 화면으로 친다. 뒤로 가면 바로 목록이 나온다.
   $('view').addEventListener('click', e => { const a = e.target.closest('.docs a'); if (a) { e.preventDefault(); go(a.hash.slice(1), true); } });
-  $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dSet').onclick = openSettings; $('dTop').onclick = () => scrollTo(0, 0);
+  $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dSet').onclick = () => openSettings({ store, date: D.date, source: $('foot').innerHTML, busy: () => saving, where: '#' + (hash() || 'home') }); $('dTop').onclick = () => scrollTo(0, 0);
   $('dHome').onclick = () => { if ($('dHome').hasAttribute('aria-current')) scrollTo(0, 0); else go('home'); };
   // 자판은 누른 바로 그 순간에만 띄울 수 있어(아이폰) 화면을 바꾸기 전에 검색창부터 잡는다.
   $('dFind').onclick = () => { const doc = isDoc(hash()); $('top').hidden = false; $('q').focus({ preventScroll: true }); $('q').select(); if (doc) go('home'); else scrollTo(0, 0); };
