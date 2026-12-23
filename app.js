@@ -7,10 +7,11 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('rs.' +
 const framed = window.top !== window.self; // 다른 페이지 안에 끼워진 미리보기
 const LANG = { EN: '영어', DE: '독일어', FR: '프랑스어', ES: '스페인어', KO: '한국어' };
 const lang = l => LANG[l] ?? '기타 언어';
+try { localStorage.removeItem('rs.recent'); } catch { /* 예전에 쓰던 '최근 본 시트' 기록 */ }
 const st = { q: '', pt: '', brand: -1, big: false, max: 40 };
 let D, IX;
 
-export const legendHtml = () => '<div class="lg">' + LEGEND.map(([t, l]) => `<h2>${t}</h2><ul>` + l.map(([i, n, d]) => `<li>${icon(i)}<span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span></li>`).join('') + '</ul>').join('')
+export const legendHtml = () => `<div class="lg"><h2>동력원 — 차 사진 옆 마름모</h2><ul>${Object.keys(PT).map(p => `<li>${diamond(p)}<span><b>${PT[p]}</b></span></li>`).join('')}</ul>` + LEGEND.map(([t, l]) => `<h2>${t}</h2><ul>` + l.map(([i, n, d]) => `<li>${icon(i)}<span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span></li>`).join('') + '</ul>').join('')
   + '<p class="tip">ISO 17840 기호를 단순화해 그렸습니다. 2015년 전후의 옛 시트는 모양과 색이 조금 다를 수 있습니다.</p></div>';
 export function openLegend() {
   const d = $('legend');
@@ -39,7 +40,9 @@ const guideItem = g => ({ ko: 1, b: brandOf(g), bn: g[0], pic: g[7], pt: g[3], n
 const ready = L => [...L].sort((a, b) => !a.docs.length - !b.docs.length);
 const itemName = x => `${x.bn || bname(x.b)} ${x.name}`;
 
-const row = x => { const d = x.docs[0], inner = `<span class="ph">${photo(x.pic, x.b)}</span><span class="tx"><b>${esc(x.title || itemName(x))}</b><small>${esc([x.yr, x.body, x.en].filter(Boolean).join(' · '))}</small><small class="p">${PT[x.pt]}${x.note ? ` · <i>${esc(x.note)}</i>` : ''}${d ? ` · ${x.ko ? (d.it[3] === 'KO' ? '<em>한국어</em>' : `${d.it[3] ? lang(d.it[3]) + ' ' : ''}원문`) : lang(d.d[0])}` : ' · <i>파일 준비 중</i>'}</small></span>${diamond(x.pt)}`;
+// 원문이 한국어인 자료, 한글로 옮긴 자료, 아직 원문인 자료를 나누어 적는다.
+const tongue = ({ h, d, it }) => { const l = it ? it[3] : d[0]; return l === 'KO' ? '<em>한국어</em>' : (it ? d[7] : /-g/.test(h) ? d[6] : d.length > 3) ? '한글 번역' : `${l ? lang(l) + ' ' : ''}원문`; };
+const row = x => { const d = x.docs[0], inner = `<span class="ph">${photo(x.pic, x.b)}</span><span class="tx"><b>${esc(x.title || itemName(x))}</b><small>${esc([x.yr, x.body, x.en].filter(Boolean).join(' · '))}</small><small class="p">${PT[x.pt]}${x.note ? ` · <i>${esc(x.note)}</i>` : ''}${d ? ` · ${tongue(d)}` : ' · <i>파일 준비 중</i>'}</small></span>${diamond(x.pt)}`;
   return d ? `<a class="row" href="#${d.h}">${inner}</a>` : `<div class="row off">${inner}</div>`; };
 
 const KR = ['Hyundai', 'Kia', 'Genesis', 'SsangYong', 'Renault', 'Chevrolet'];
@@ -51,10 +54,8 @@ function home() {
   const tile = b => `<a class="make" href="#brand-${b.i}">${logo(b.i)}<b>${esc(bname(b.i))}</b></a>`;
   const grid = (t, L) => L.length ? `<h2>${t}</h2><div class="makes">${L.map(tile).join('')}</div>` : '';
   const pick = K => K.map(k => all.find(b => b.en === k)).filter(Boolean), rest = all.filter(b => !KR.includes(b.en) && !IM.includes(b.en)).sort((a, b) => bname(a.i).localeCompare(bname(b.i), 'ko'));
-  const recent = store.get('recent', []).filter(r => r.h && !r.big === !st.big).slice(0, 4);
-  const late = recent.length ? `<h2>최근 본 시트</h2><div class="rows">${recent.map(r => `<a class="row" href="#${esc(r.h)}"><span class="ph">${photo(r.pic, r.b)}</span><span class="tx"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span>${diamond(r.pt)}</a>`).join('')}</div>` : '';
-  if (st.big) { const g = ready(search(IX, { big: true }).guides.map(r => guideItem(r.c))); return late + `<h2>트럭·버스 <small>국내 공식 자료</small></h2><div class="rows">${g.map(row).join('')}</div>` + grid('유럽 구조 시트', [...pick(KR), ...pick(IM), ...rest]); }
-  return late + grid('국산', pick(KR)) + grid('수입', pick(IM)) + grid('그 밖의 브랜드', rest);
+  if (st.big) { const g = ready(search(IX, { big: true }).guides.map(r => guideItem(r.c))); return `<h2>트럭·버스 <small>국내 공식 자료</small></h2><div class="rows">${g.map(row).join('')}</div>` + grid('유럽 구조 시트', [...pick(KR), ...pick(IM), ...rest]); }
+  return grid('국산', pick(KR)) + grid('수입', pick(IM)) + grid('그 밖의 브랜드', rest);
 }
 function brandPage(r) {
   const G = ready(r.guides.map(x => guideItem(x.c))), M = new Map();
@@ -101,7 +102,7 @@ async function keep(r) {
   if (can === 'wait') { say.textContent = '앱을 기기에 담는 중입니다. 잠시 뒤 다시 눌러 주세요.'; return; }
   if (can === 'no') { say.innerHTML = '<b>이 화면에서는 저장할 수 없습니다.</b> 통신이 끊기면 열리지 않습니다. Safari나 Chrome에서 이 주소를 열어 저장해 주세요.'; return; }
   const { files } = await import('./lib/viewer.js'), U = new Set(); let kb = 0; const seen = new Set();
-  for (const x of [...r.guides.map(x => guideItem(x.c)), ...r.cars.map(x => carItem(x.c))]) for (const { d, h } of x.docs) { if (!h.startsWith('guide-') && h.includes('-g')) continue; const s = spec(h); if (!s || !s.id || seen.has(s.id)) continue; seen.add(s.id); kb += s.kb; files(s).forEach(u => U.add(u)); if (x.pic) U.add(`img/car/${x.pic}.webp`); }
+  for (const x of [...r.guides.map(x => guideItem(x.c)), ...r.cars.map(x => carItem(x.c))]) for (const { d, h } of x.docs) { if (/^sheet-.*-g/.test(h)) continue; const s = spec(h); if (!s || !s.id || seen.has(s.id)) continue; seen.add(s.id); kb += s.kb; files(s).forEach(u => U.add(u)); if (x.pic) U.add(`img/car/${x.pic}.webp`); }
   const m = $('keepMsg'), b = $('keep'), mb = Math.round(kb / 1000); m.hidden = false;
   m.innerHTML = `시트 ${seen.size}건, 약 ${mb}MB를 이 기기에 저장합니다. <button type="button" id="keepGo">저장 시작</button>`;
   $('keepGo').onclick = async () => {
@@ -116,11 +117,11 @@ function spec(h) {
   const m = /^sheet-(\d+)-([sg])(\d)$/.exec(h), k = /^guide-(\w+)-(\d)$/.exec(h);
   if (m) {
     const c = D.cars.find(c => c[0] === +m[1]), d = c?.[m[2] === 's' ? 9 : 10][+m[3]]; if (!d) return null;
-    const x = carItem(c); return { h, x, lang: d[0], date: ym(d[2]), from: 'Euro RESCUE', ...(d[3] ? { id: d[1], n: d[3], kb: d[4], ratio: d[5] } : { url: D.base + d[1] }) };
+    const x = carItem(c); return { h, x, lang: d[0], date: ym(d[2]), from: 'Euro RESCUE', guide: m[2] === 'g', ...(d[3] ? { id: d[1], n: d[3], kb: d[4], ratio: d[5], plain: m[2] === 'g' && !d[6] } : { url: D.base + d[1], n: 0, plain: 1 }) };
   }
   if (k) {
     const g = D.guides.find(g => g[6].some(i => i[4] === k[1])), it = g?.[6].find(i => i[4] === k[1]), f = it?.[5][+k[2]]; if (!f) return null;
-    return { h, x: guideItem(g), lang: it[3], date: it[2].slice(0, 7).replace('-', '.'), from: it[0] === 'K' ? '자동차리콜센터' : '한국소방산업기술원', id: f[0], n: f[1], kb: f[2], ratio: f[3], start: f[4] ? f[4] : 1, end: f[5] || 0, jumps: f[6] || [] };
+    return { h, x: guideItem(g), lang: it[3], date: it[2].slice(0, 7).replace('-', '.'), from: it[0] === 'K' ? '자동차리콜센터' : '한국소방산업기술원', id: f[0], n: f[1], kb: f[2], ratio: f[3], start: f[4] ? f[4] : 1, end: f[5] || 0, jumps: f[6] || [], plain: !f[7] };
   }
   return null;
 }
@@ -154,8 +155,7 @@ async function route(e) {
     $('view').hidden = false; scrollTo(0, 0); dock();
     const { x } = s, { show } = await import('./lib/viewer.js'); if (trail[cur] !== me) return;
     return show($('view'), { ...s, title: itemName(x), sub: [x.yr, x.ko ? x.en : x.body, PT[x.pt]].filter(Boolean).join(' · '), framed, store, legendHtml,
-      head: `<span class="ph">${photo(x.pic, x.b)}</span>${logo(x.b)}`, badge: diamond(x.pt), docs: x.docs, back: up,
-      done: () => store.set('recent', [{ h, t: itemName(x), s: [x.yr, s.lang ? lang(s.lang) : '', PT[x.pt]].filter(Boolean).join(' · '), pic: x.pic, b: x.b, pt: x.pt, big: st.big ? 1 : 0 }, ...store.get('recent', []).filter(r => r.h !== h)].slice(0, 12)) });
+      head: `<span class="ph">${photo(x.pic, x.b)}</span>${logo(x.b)}`, badge: diamond(x.pt), docs: x.docs, back: up });
   }
   if (!$('view').hidden) { (await import('./lib/viewer.js')).close(); if (trail[cur] !== me) return; }
   for (const e of [$('top'), $('list'), $('foot')]) e.hidden = false;

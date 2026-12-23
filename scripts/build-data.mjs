@@ -16,7 +16,8 @@ async function pull(coll, query) {
 }
 const list = async p => new Set(await fs.readdir(new URL(p, root)).catch(() => []));
 // 원본 경로 → [사본 이름, 쪽수, 용량KB, 첫 쪽 세로/가로 비율]. 매뉴얼은 자료 번호 → [[사본 이름, 쪽수, KB, 비율, 시트 첫 쪽, 끝 쪽, [[장, 쪽], …]], …]
-const copies = JSON.parse(await read('sources/docs.json')), manuals = JSON.parse(await read('sources/manuals.json'));
+// 대응 가이드의 쪽 이미지는 guides 가지의 pages/에 있고, 짝은 sources/guide-docs.json에 있다.
+const copies = { ...JSON.parse(await read('sources/docs.json')), ...JSON.parse(await read('sources/guide-docs.json')) }, manuals = JSON.parse(await read('sources/manuals.json'));
 const logos = await list('img/logo/'), pics = await list('img/car/'), miss = new Set();
 const models = await pull('models', 'SELECT * FROM models');
 if (models.length < 700) throw new Error(`모델이 ${models.length}개뿐입니다. 목록이 잘린 것 같아 중단합니다.`);
@@ -39,11 +40,14 @@ const BODY = { SUV: 'SUV', Hatchback: '해치백', Sedan: '세단', Stationwagon
 const PT = { 'Gasoline/Diesel': 'G', Electric: 'E', Hybrid: 'H', CNG: 'C', LPG: 'L', LNG: 'N', FCEV: 'F' };
 const LANG = ['EN', 'DE', 'FR', 'ES', 'IT', 'NL'];
 const NOTE = [[/^(TUCSON|Tucson)/, 2020], [/^Sportage/, 2020]];
+// 원본 서버의 파일을 읽을 수 없는 문서. 다음 순서의 언어판을 쓴다
+const BROKEN = ['en/d5f1d6a8-760d-43ac-b5f7-0212adf5de2e', // 테슬라 모델 Y 2025 영어 가이드(파일이 깨져 있음)
+  'en/07434770-1ad4-4ba2-960f-464144c91a55']; // 현대 아이오닉 5 N 영어 시트(암호로 잠겨 안내 쪽만 나옴)
 const base = 'https://api.rescue.euroncap.com/euro-rescue/rescue-documents/';
 
 // 언어는 영어 → 독일어 → 프랑스어 → 스페인어 순으로 있는 것 하나. 같은 언어 문서가 여럿이면 최신순으로 모두 담는다.
 function pick(docs, type) {
-  const d = docs.filter(k => k.type === type);
+  const d = docs.filter(k => k.type === type && !BROKEN.some(b => k.url.includes(b)));
   const lang = LANG.find(l => d.some(k => k.language === l)) ?? d[0]?.language;
   const seen = new Set();
   return d.filter(k => k.language === lang).sort((a, b) => b.timestamp - a.timestamp)
@@ -93,7 +97,7 @@ const shot = ([b, name, code, pt, years]) => {
   const n = s => s.replace(/\s|하이브리드|전기차|일렉트릭/g, '').toLowerCase(), same = T.filter(v => v[8] === pt && n(v[3] || v[2]) === n(name));
   return code && hit(v => v[3].includes(`(${code})`)) || c1 && hit(v => v[3].includes(`(${c1})`)) || same.filter(v => y ? Math.abs(v[4] - y) < 2 : same.every(w => w[4] === v[4]))[0]?.[15] || '';
 };
-for (const g of guides) { g.push(shot(g)); for (const it of g[6]) { it[5] = manuals[it[4]] || []; it[3] = /국문|한글|번역/.test(it[1]) ? 'KO' : it[5][0]?.[7] || it[3] || 'KO'; for (const f of it[5]) f.splice(7); } g[6].sort((a, b) => !a[5].length - !b[5].length || (a[3] !== 'KO') - (b[3] !== 'KO')); }
+for (const g of guides) { g.push(shot(g)); for (const it of g[6]) { it[5] = manuals[it[4]] || []; it[3] = /국문|한글|번역/.test(it[1]) ? 'KO' : it[5][0]?.[7] || it[3] || 'KO'; for (const f of it[5]) f.splice(7, 1, +!!(await fs.stat(new URL(`sheets/${f[0]}/ko.json`, root)).catch(() => 0))); } g[6].sort((a, b) => !a[5].length - !b[5].length || (a[3] !== 'KO') - (b[3] !== 'KO')); }
 if (miss.size) console.warn(`사본이 없는 문서 ${miss.size}건`);
 const out = { date: process.env.DATA_DATE || new Date().toLocaleDateString('sv', { timeZone: 'Asia/Seoul' }), base,
   brands: brands.map(b => { const f = b.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-'); return [b, ...(brandKo.get(b) ?? [b, '']), ['svg', 'webp'].map(e => `${f}.${e}`).find(x => logos.has(x)) || '']; }), cars: V, guides, none };

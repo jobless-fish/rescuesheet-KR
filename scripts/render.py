@@ -6,6 +6,8 @@
 import hashlib, json, os, sys
 from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np, pymupdf
+sys.path.insert(0, os.path.dirname(__file__))
+from raster import shot
 
 MIN = 0.97  # 원본 일치도 하한
 cv2.setNumThreads(1)
@@ -27,7 +29,7 @@ def one(job):
         for i, p in enumerate(doc, 1):
             z = (1350 if manual else 1500) / min(p.rect.width, p.rect.height); ratio.append(round(p.rect.height / p.rect.width, 4))
             f = f'{dst}/{i}.webp'
-            x = p.get_pixmap(matrix=pymupdf.Matrix(z, z), alpha=False); im = np.frombuffer(x.samples, np.uint8).reshape(x.height, x.width, 3)[:, :, ::-1].copy(); A = prep(im)
+            im = shot(doc, p, z)[:, :, ::-1].copy(); A = prep(im)
             for q in ((42, 60, 78, 92) if manual else (50, 65, 80, 92)):
                 b = cv2.imencode('.webp', im, [cv2.IMWRITE_WEBP_QUALITY, q])[1]; s = ssim(A, cv2.imdecode(b, 1))
                 if s >= MIN: break

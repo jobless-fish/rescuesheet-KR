@@ -7,7 +7,10 @@ const hold = fs.readFileSync(at('sources/hold.txt'), 'utf8').split('\n').filter(
 const sheets = D.cars.flatMap(c => c[9]), copies = sheets.filter(d => d.length > 3), manuals = D.guides.flatMap(g => g[6].flatMap(i => i[5]));
 const whole = (id, n) => { for (let i = 1; i <= n; i++) { const s = fs.statSync(at(`sheets/${id}/${i}.webp`), { throwIfNoEntry: false }); assert.ok(s?.size > 500, `${id} ${i}쪽 없음`); } };
 
-test('유럽 시트: 쪽 이미지와 글자 위치가 모두 있다', () => { for (const [, id, , n] of copies) { whole(id, n); assert.equal(JSON.parse(fs.readFileSync(at(`sheets/${id}/t.json`))).length, n, id); } });
+test('유럽 시트: 쪽 이미지와 한글 자료가 모두 있고, 한글 자료가 가리키는 조각 그림도 있다', () => { for (const [, id, , n] of copies) { whole(id, n); const K = JSON.parse(fs.readFileSync(at(`sheets/${id}/ko.json`))); assert.equal(K.p.length, n, id);
+  K.p.forEach((p, i) => { if (p) { assert.equal(p.length, 5, id); if (p[4]) fs.accessSync(at(`sheets/${id}/p${i + 1}.webp`)); for (const [f, c, , , , L] of p[3]) { assert.ok(f > 0 && /^[0-9a-f]{6}$/.test(c) && L.length, id); } } }); for (const [s, pg, y] of K.j) assert.ok(s < 10 && pg >= 1 && pg <= n && y >= 0 && y <= 1, id); } });
+test('대응 가이드: 모두 보관본을 가리킨다', () => { const G = D.cars.flatMap(c => c[10]); assert.ok(G.length > 1200); assert.deepEqual(G.filter(d => d.length < 4), []); });
+test('글꼴에 한글 자료의 모든 글자가 들어 있다', () => { const have = new Set(fs.readFileSync(at('font/chars.txt'), 'utf8')), miss = new Set(); for (const [, id] of copies) for (const p of JSON.parse(fs.readFileSync(at(`sheets/${id}/ko.json`))).p) if (p) for (const t of p[3]) for (const l of t[5]) for (const c of l[2]) if (!have.has(c)) miss.add(c); assert.deepEqual([...miss], []); });
 test('유럽 시트: 보류한 자료 말고는 전부 사본이 있다', () => { const left = sheets.filter(d => d.length < 4).map(d => d[1]); assert.ok(left.every(p => hold.some(h => p.startsWith(h))), left.join()); });
 test('국내 매뉴얼: 쪽 이미지가 모두 있고 시작 쪽이 범위 안이다', () => { assert.ok(manuals.length > 50); for (const [id, n, , , a, b, J] of manuals) { whole(id, n); assert.ok(a >= 0 && a <= n && b <= n && a <= Math.max(b, a)); assert.ok(J.every(([, p]) => p >= 1 && p <= n)); } });
 test('보류한 국내 자료는 목록에 파일이 없다', () => { for (const g of D.guides) for (const i of g[6]) if (hold.includes(i[4])) assert.equal(i[5].length, 0, i[4]); });

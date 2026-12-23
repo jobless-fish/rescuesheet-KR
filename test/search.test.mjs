@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { prepare, search, byKind } from '../lib/search.js';
 import { DICT, SECTIONS } from '../lib/glossary.js';
-import { key, match, toBlocks, toLines } from '../lib/blocks.js';
+import { key } from '../lib/blocks.js';
 const D = JSON.parse(fs.readFileSync(new URL('../data/index.json', import.meta.url))), IX = prepare(D);
 const run = (q, o = {}) => { const r = search(IX, { q, brand: -1, pt: '', ...o }); return { g: r.guides.map(x => x.c[0] + ' ' + x.c[1] + ' ' + x.c[2]), n: r.none.map(x => x.c[1]), c: r.cars.map(x => D.brands[x.c[1]][1] + ' ' + (x.c[3] || x.c[2]) + ' ' + x.c[4]) }; };
 const top = (q, where, want) => test(`"${q}" 검색의 첫 ${where === 'g' ? '국내 자료' : where === 'c' ? '유럽 시트' : '자료 없음'}: ${want}`, () => { const r = run(q)[where]; assert.ok(r.length, '결과 없음'); assert.match(r[0], want); });
@@ -32,21 +32,6 @@ test('일반차/트럭 토글: 가린 자료는 반드시 건수로 알려 준�
   for (const o of [...D.brands.map((_, i) => ({ brand: i })), ...['볼보', '포터', '버스', '벤츠', '스카니아', '싼타페'].map(q => ({ q }))]) for (const big of [false, true]) {
     const all = search(IX, o), r = byKind(all, big); assert.equal(n(r) + r.other, n(r.swapped ? { guides: all.guides.filter(x => x.big !== big), cars: all.cars.filter(x => x.big !== big) } : all), JSON.stringify(o)); assert.equal(n(r) > 0, n(all) > 0, JSON.stringify(o)); if (r.swapped) assert.equal(n(r), n(all)); }
   assert.ok(byKind(search(IX, { q: '포터' }), true).swapped); assert.ok(byKind(search(IX, { q: '볼보' }), false).other > 0);
-});
-test('용어집은 정확히 같은 문구만 바꾼다', () => {
-  const L = s => [[{ s, x: 0, y: 0, w: 1, h: 1 }]];
-  assert.equal(match(L('Airbag'), DICT)[0].ko, '에어백'); assert.equal(match(L('① Disconnect the negative(-) terminal'), DICT)[0].ko, '음극(−) 단자를 분리한다');
-  for (const s of ['Do not disconnect the negative(-) terminal', 'No airbag', 'Airbag 2', 'Not battery', 'Never use water to extinguish the fire']) assert.equal(match(L(s), DICT).length, 0, s);
-  assert.notEqual(DICT.get(key('OK')), DICT.get(key('Not OK'))); assert.notEqual(DICT.get(key('Disconnect the positive(+) terminal')), DICT.get(key('Disconnect the negative(-) terminal')));
-});
-test('문장이 여러 줄이나 여러 칸으로 나뉘면 일부만 바꾸지 않는다', () => {
-  const at = (s, x, y) => ({ str: s, transform: [10, 0, 0, 10, x, y], width: s.length * 5, height: 10 });
-  const ko = items => match(toBlocks(toLines(items)), DICT).map(h => h.ko);
-  assert.deepEqual(ko([at('Do not', 50, 100), at('disconnect the negative(-) terminal', 50, 88)]), []);
-  assert.deepEqual(ko([at('Disconnect the negative(-) terminal', 50, 100), at('only after 10 minutes', 50, 88)]), []);
-  assert.deepEqual(ko([at('Never', 20, 100), at('Disconnect the negative(-) terminal', 54, 100)]), []);
-  assert.deepEqual(ko([at('Disconnect the', 50, 100), at('negative(-) terminal', 50, 88)]), ['음극(−) 단자를 분리한다']);
-  assert.deepEqual(ko([at('6.', 50, 100), at('In case of fire', 90, 100)]), ['6. 화재 시']);
 });
 test('용어집에서 같은 원문이 서로 다른 한글로 두 번 정의되지 않았다', () => {
   const t = fs.readFileSync(new URL('../lib/glossary.js', import.meta.url), 'utf8').split('const T = `')[1].split('`;')[0], m = new Map();
