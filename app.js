@@ -56,7 +56,7 @@ function home() {
   const tile = b => `<a class="make" href="#brand-${b.i}">${logo(b.i)}<b>${esc(bname(b.i))}</b></a>`;
   const grid = (t, L) => L.length ? `<h2>${t}</h2><div class="makes">${L.map(tile).join('')}</div>` : '';
   const pick = K => K.map(k => all.find(b => b.en === k)).filter(Boolean), rest = all.filter(b => !KR.includes(b.en) && !IM.includes(b.en)).sort((a, b) => bname(a.i).localeCompare(bname(b.i), 'ko'));
-  if (st.big) { const g = ready(search(IX, { big: true }).guides.map(r => guideItem(r.c))); return `<h2>트럭·버스 <small>국내 공식 자료</small></h2><div class="rows">${g.map(row).join('')}</div>` + grid('유럽 구조 시트', [...pick(KR), ...pick(IM), ...rest]); }
+  if (st.big) { const g = ready(search(IX, { big: true }).guides.map(r => guideItem(r.c))); return `<h2>트럭·버스 <small>국내 공식 자료</small></h2><div class="rows">${g.map(row).join('')}</div>` + grid('해외 구조 시트', [...pick(KR), ...pick(IM), ...rest]); }
   return app.card() + grid('국산', pick(KR)) + grid('수입', pick(IM)) + grid('그 밖의 브랜드', rest);
 }
 function brandPage(r) {
@@ -101,7 +101,7 @@ function render() {
   else {
     const g = ready(r.guides.slice(0, st.max).map(x => guideItem(x.c))), c = r.cars.slice(0, st.max).map(x => carItem(x.c)), rest = r.cars.length + r.guides.length - g.length - c.length;
     out.innerHTML = chips + otherKind(r) + (g.length ? `<h2>국내 구조 시트 <small>공식 자료 ${r.guides.length}대</small></h2><div class="rows">${g.map(row).join('')}</div>` : '') + none(r)
-      + (c.length ? `<h2>유럽 구조 시트 <small>${r.cars.length}종 · 유럽 사양 기준</small></h2><div class="rows">${c.map(row).join('')}</div>` : '')
+      + (c.length ? `<h2>해외 구조 시트 <small>${r.cars.length}종 · 해외 사양 기준</small></h2><div class="rows">${c.map(row).join('')}</div>` : '')
       + (!g.length && !c.length && !r.none.length ? '<p class="empty"><b>찾는 차가 없습니다.</b><br>이름을 줄여 보거나(예: 싼타페), 초성(ㅅㅌㅍ)이나 영문(santa fe)으로 찾아보세요.</p>' : '')
       + (rest > 0 ? `<button type="button" id="more">${rest}건 더 보기</button>` : '');
     if ($('more')) $('more').onclick = () => { st.max += 80; render(); };
@@ -170,7 +170,7 @@ function spec(h) {
   const m = /^sheet-(\d+)-([sg])(\d)$/.exec(h), k = /^guide-(\w+)-(\d)$/.exec(h);
   if (m) {
     const c = D.cars.find(c => c[0] === +m[1]), d = c?.[m[2] === 's' ? 9 : 10][+m[3]]; if (!d) return null;
-    const x = carItem(c); return { h, x, lang: d[0], date: ym(d[2]), from: d[7] ? '제조사 배포본' : 'Euro RESCUE', guide: m[2] === 'g', ...(d[3] ? { id: d[1], n: d[3], kb: d[4], ratio: d[5], plain: m[2] === 'g' && !d[6] } : { url: D.base + d[1], n: 0, plain: 1 }) };
+    const x = carItem(c); return { h, x, lang: d[0], date: ym(d[2]), from: d[7] === 1 ? '제조사 배포본' : d[7] || 'Euro RESCUE', guide: m[2] === 'g', ...(d[3] ? { id: d[1], n: d[3], kb: d[4], ratio: d[5], plain: m[2] === 'g' && !d[6] } : { url: D.base + d[1], n: 0, plain: 1 }) };
   }
   if (k) {
     const g = D.guides.find(g => g[6].some(i => i[4] === k[1])), it = g?.[6].find(i => i[4] === k[1]), f = it?.[5][+k[2]]; if (!f) return null;
@@ -253,7 +253,7 @@ async function boot() {
   app.setup(store, () => { if (D && hash() === '') { const y = scrollY; render(); scrollTo(0, y); } });
   const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status);
   D = await r.json(); IX = prepare(D);
-  $('foot').innerHTML = `<p>자료 기준일 ${esc(D.date)} · 유럽 구조 시트 ${D.cars.length.toLocaleString()}종, 국내 구조 시트·매뉴얼 ${D.guides.length}대</p><p>자료 제공: Euro NCAP Euro RESCUE, 자동차리콜센터(한국교통안전공단) 「소방대원 안전구조 매뉴얼」. 시트의 원저작자는 각 차량 제조사입니다. 이 도구는 위 기관·제조사와 관계없는 비상업 비공식 도구입니다.</p>`;
+  $('foot').innerHTML = `<p>자료 기준일 ${esc(D.date)} · 해외 구조 시트 ${D.cars.length.toLocaleString()}종, 국내 구조 시트·매뉴얼 ${D.guides.length}대</p><p>자료 제공: Euro NCAP Euro RESCUE, ANCAP(호주·뉴질랜드), 자동차리콜센터(한국교통안전공단) 「소방대원 안전구조 매뉴얼」. 시트의 원저작자는 각 차량 제조사입니다. 이 도구는 위 기관·제조사와 관계없는 비상업 비공식 도구입니다.</p>`;
   let t; $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(typing, 60); });
   $('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); typing(); $('q').blur(); });
   $('out').addEventListener('click', e => { const g = e.target.closest('.getapp button'); if (g) return g.className === 'yes' ? app.start() : app.dismiss();
@@ -273,7 +273,7 @@ async function boot() {
   await route();
   if ('caches' in window && !framed) { kept = import('./lib/saved.js').then(async m => { await m.load(D); return m; }).catch(e => { console.error(e); return null; }); mark(); outdated(); renew(); addEventListener('online', () => renew()); }
   if (!store.get('ack', 0)) { const d = $('ask');
-    d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM12 7.5v4.5M12 15v.1"/></svg><h2 id="askT">사용 전 확인</h2><p>구조 시트의 원저작자는 차량 제조사입니다. 유럽 시트는 유럽 판매 사양 기준이라 국내 차량과 배터리·에어백 위치가 다를 수 있습니다. 현장 지휘관의 판단과 소방청 표준작전절차가 우선합니다.</p><button type="button" id="ack">확인했습니다</button>';
+    d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM12 7.5v4.5M12 15v.1"/></svg><h2 id="askT">사용 전 확인</h2><p>구조 시트의 원저작자는 차량 제조사입니다. 해외 시트는 유럽·북미·호주 판매 사양 기준이라 국내 차량과 배터리·에어백 위치가 다를 수 있습니다. 현장 지휘관의 판단과 소방청 표준작전절차가 우선합니다.</p><button type="button" id="ack">확인했습니다</button>';
     $('ack').onclick = () => { store.set('ack', 1); d.close(); }; d.showModal(); }
 }
 boot().catch(e => { $('out').innerHTML = '<p class="empty"><b>차량 목록을 불러오지 못했습니다.</b><br>통신 상태를 확인하고 새로 고침해 주세요.</p>'; console.error(e); });

@@ -290,6 +290,11 @@ Hyundai | ^Sonata | 2005 | NF 쏘나타 | 소나타 택시 트랜스폼
 Hyundai | ^Terracan | * | 테라칸 (HP)
 Hyundai | ^Trajet | * | 트라제 XG (FO)
 Hyundai | ^Tucson$ | 2004 | 투싼 (JM)
+Hyundai | ^Palisade | 2020 | 팰리세이드 (LX2) | 펠리세이드
+Hyundai | ^Palisade | 2022 | 팰리세이드 (LX2 부분변경) | 펠리세이드
+Hyundai | ^i30 Sedan N | * | 아반떼 N (CN7 부분변경) | avante elantra i30
+Hyundai | ^i30 Sedan | * | 아반떼 (CN7 부분변경) | avante elantra i30
+Hyundai | ^Staria Van | * | 스타리아 밴 (US4) | 카고 화물
 Hyundai | ^Staria 7 | * | 스타리아 7인승 (US4) | 라운지 투어러
 Hyundai | ^Staria 9 | * | 스타리아 9인승 (US4) | 라운지 투어러
 Hyundai | ^Staria Hybrid | * | 스타리아 하이브리드 (US4) | 라운지 투어러
@@ -344,6 +349,8 @@ Hyundai | ^XCIENT | * | 엑시언트 수소전기트럭 (QZ) | 수소차 트럭
 Hyundai | ^INSTER | * | 캐스퍼 일렉트릭 (AX1) | casper 인스터 전기차
 Kia | ^Carens | 2006 | 뉴 카렌스 (UN)
 Kia | ^Carens | 2013 | 올 뉴 카렌스 (RP)
+Kia | ^Carnival | 2020 | 카니발 (KA4) | sedona
+Kia | ^Tasman | * | 타스만 (TK1) | 픽업
 Kia | ^Carnival | 1999 | 카니발 (GQ) | sedona
 Kia | ^Carnival | 2006 | 그랜드 카니발 (VQ) | sedona
 Kia | ^(Cee'd|Ceed|ProCeed|XCeed) | * | - | 씨드
@@ -454,6 +461,7 @@ Renault | ^Scenic E-Tech | * | 세닉 E-Tech | 전기차
 Chevrolet | ^Aveo | * | 아베오
 Chevrolet | ^Captiva | * | 캡티바
 Chevrolet | ^Cruze | * | 크루즈 | 라세티프리미어
+Tesla | ^Model Y L | * | 모델 Y L | 모델와이
 Tesla | ^Cybertruck | * | 사이버트럭 | 전기차 픽업
 Chevrolet | ^Malibu Hybrid | * | 말리부 하이브리드
 Chevrolet | ^Traverse | * | 트래버스
@@ -466,10 +474,10 @@ Chevrolet | ^Camaro | * | 카마로
 Chevrolet | ^Corvette | * | 콜벳 | 코르벳
 [자료 없음]
 # 국내에서 흔하지만 세 곳 어디에도 시트가 없는 차종. 검색했을 때 "없다"고 분명히 알려 준다.
-현대 | 아반떼 가솔린·LPG (HD·MD·AD·CN7) | avante | 2006
+현대 | 아반떼 가솔린·LPG (HD·MD·AD·CN7 2006~2022, LPG는 모든 연식) | avante | 2006
 현대 | 쏘나타 가솔린·LPG (YF·LF·DN8) | 소나타 sonata 택시 | 2009
 현대 | 그랜저 가솔린·LPG·디젤 (HG·IG·GN7) | grandeur | 2011
-현대 | 팰리세이드 가솔린·디젤 | palisade 펠리세이드 | 2018
+현대 | 팰리세이드 2018~2020년 8월 · 신형 가솔린 (LX3) | palisade 펠리세이드 | 2018
 현대 | 싼타페 가솔린 (MX5) | 산타페 santafe | 2023
 현대 | 캐스퍼 가솔린 | casper | 2021
 현대 | 베뉴 | venue | 2019
@@ -490,13 +498,12 @@ Chevrolet | ^Corvette | * | 콜벳 | 코르벳
 기아 | K9 | 케이9
 기아 | 레이 가솔린 | ray
 기아 | 셀토스 1세대 (SP2) | seltos | 2019
-기아 | 카니발 가솔린·디젤 (YP·KA4) | carnival | 2014
+기아 | 카니발 가솔린·디젤 (YP · KA4 부분변경) | carnival | 2014
 기아 | 모하비 | mohave
 기아 | 쏘울 가솔린 (SK3) | 소울 부스터 soul | 2019
 기아 | 카렌스 1세대 (1999~2005) | carens 카렌스2
 기아 | 스펙트라 · 크레도스 · 엔터프라이즈 | spectra
 기아 | 프레지오 · 그랜버드 | 승합차 버스
-기아 | 타스만 | tasman 픽업 | 2025
 기아 | 봉고 3 디젤·LPG | bongo 트럭
 KG모빌리티 | 무쏘 1세대 · 무쏘 스포츠 (1993~2006) | musso 쌍용 픽업
 KG모빌리티 | 체어맨 | chairman 쌍용

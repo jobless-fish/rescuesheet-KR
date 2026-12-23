@@ -41716,7 +41716,49 @@
 "3dr20082012": "3도어, 2008-2012",
 "5dr20112017includingfacelift": "5도어, 2011-2017 / 부분변경 포함",
 "20102016includingfacelift": "2010-2016 / 부분변경 포함",
-"from2010includingfacelift": "2010년부터 / 부분변경 포함"
+"from2010includingfacelift": "2010년부터 / 부분변경 포함",
+"sedan4doorsfromjun2023": "세단, 4도어⏎2023년 6월부터",
+"sedan4doorsfromoct2023": "세단, 4도어⏎2023년 10월부터",
+"nhybrid": "<N>⏎<하이브리드>",
+"handlevertype": "[손으로 당기는 방식]",
+"epbtype": "[전자식(EPB)]",
+"pulltheswitchtosettheparkingbrake": "스위치를 당겨⏎주차 브레이크를 건다",
+"1laminated24tempered": "1: 접합유리⏎2~4: 강화유리",
+"ifautomatictransmissionmoveshiftlevertoparkingposition(p)": "자동변속기: 변속 레버를⏎P(주차) 위치로 옮긴다",
+"kiacarnivalvan4doors": "Kia Carnival⏎밴, 4도어",
+"fromoctober2020": "2020년 10월부터",
+"ndrowseatbeltretractor(insidetheseat)": "열 안전벨트 감는 장치(좌석 안쪽)",
+"shiftlever": "변속 레버",
+"dialsbw(shiftbywire)": "다이얼식 전자 변속기",
+"6towingtransportationstorage": "6. 견인 / 운송 / 보관",
+"from2025present5doors6seatssuv": "2025년부터 현재까지⏎5도어, 6인승, SUV",
+"teslamodelylfrom2025present": "TESLA Model Y L⏎2025년부터 현재까지",
+"notethewindshieldroofrearandmovingdoorwindowsaremadeoflaminatedglasstherearquartersidewindowismadeoftemperedglass": "참고: 앞유리, 지붕 유리, 뒷유리, 여닫는 문 유리는 접합유리다. 뒤쪽 고정 옆유리(쿼터 글라스)는 강화유리다.",
+"firstrespondersandsecondresponderswithemergenciescallteslaroadsideassistancerefertohttpswwwteslacomroadsideassistancefortheapplicablehotlinenumberfirstresponderinformationcanbefoundat": "비상 상황에 있는 구조대원과 후속 처리 담당자는 Tesla 긴급출동(Roadside Assistance)에 전화한다. 전화번호는 https://www.tesla.com/roadside-assistance 에서 확인한다. 구조대원용 정보:",
+"firstrespondersandtrainingofficerswhohavequestionscontactfirstrespondersafetyteslacom": "궁금한 점이 있는 구조대원과 교육 담당자는 firstrespondersafety@tesla.com 으로 문의한다.",
+"notehazardouscomponentsarenotmirroredforrhdvehiclesexceptforairbags": "참고: 오른쪽 핸들(RHD) 차량도 에어백을 뺀 위험 부품의 위치는 좌우가 바뀌지 않는다.",
+"kneeairbagsmayonlybeinstalledinnorthamericanvehicleswhilenotallnorthamericanvehicleshavethemforemergencyresponsepurposesalwaysassumekneeairbagsarepresent": "무릎 에어백은 북미 차량에만 있을 수 있다. 북미 차량에도 없는 차가 있지만, 구조할 때는 항상 무릎 에어백이 있다고 보고 작업한다.",
+"suv5doorsfromsep2020": "SUV, 5도어⏎2020년 9월부터",
+"suv5doorsfrommay2022": "SUV, 5도어⏎2022년 5월부터",
+"notetherescuesheetdepictsalhdvehicle(asallowedundertheiso178401)allcomponents(otherthansteeringwheelandpassengerairbag)arelocatedinthesamepositionintheaustnzrhdmodel": "참고: 이 시트는 왼쪽 핸들(LHD) 차량을 그린 것이다(ISO 17840-1에서 허용). 운전대와 동승석 에어백을 뺀 모든 부품은 호주·뉴질랜드용 오른쪽 핸들(RHD) 모델에서도 위치가 같다.",
+"1laminated2temperedlaminated(opt)3tempered45tempered": "1: 접합유리⏎2: 강화유리, 접합유리(선택 사양)⏎3: 강화유리⏎4, 5: 강화유리",
+"1laminated23temperedlaminated(opt)4tempered5tempered": "1: 접합유리⏎2, 3: 강화유리, 접합유리(선택 사양)⏎4: 강화유리⏎5: 강화유리",
+"max71l": "최대 71 L",
+"van5seatersfromjune2021": "밴, 5인승⏎2021년 6월부터",
+"twinswingtype": "양쪽 여닫이 뒷문",
+"strowmechanical": "열: 수동식",
+"pickup4doorsfrom2025": "픽업트럭, 4도어⏎2025년부터",
+"versiondate072025": "개정일⏎07/2025",
+"1chockthewheelsandpulltheepbswitchtosettheparkingbrake": "1. 바퀴에 고임목을 받치고 전자식 주차 브레이크(EPB) 스위치를 당긴다.",
+"2forautomaticvehiclesmovetheshiftlevertothep(park)position": "2. 자동변속기 차량은 변속 레버를 P(주차) 위치로 옮긴다.",
+"lowvoltage12vbattery": "저전압 12V 배터리:",
+"gotothefrontofthevehicleraisethehoodslightlypushupthehoodreleaseleverinsideofthehoodcenterandliftthehood(2)": "차량 앞에서 보닛을 살짝 들고, 보닛 안쪽 가운데의 열림 레버를 위로 민 뒤 보닛을 들어 올린다(2).",
+"strow": "열",
+"slide": "앞뒤 이동",
+"reclineseatback": "등받이 젖히기",
+"heightadjust": "높이 조절",
+"sliderecline(opt)": "앞뒤 이동·등받이 젖히기(선택 사양)",
+"noticedonottowwithslingtypeequipmentdonottowthevehiclewiththefrontwheelsonthegroundasthismaycausedamagetothevehicle": "주의: 슬링(띠)으로 견인하지 말 것. 앞바퀴가 땅에 닿은 채 견인하지 말 것. 차량이 손상될 수 있다."
 },
 "sections": [
 "^1(identifi|fahrzeugidentif)",
@@ -42829,6 +42871,16 @@
 1,
 "Battery low voltage",
 "저전압 배터리"
+],
+[
+3,
+"OPENING REAR",
+"전원이 없을 때 안에서"
+],
+[
+3,
+"DOORS FROM INSIDE",
+"뒷좌석 문 열기"
 ]
 ],
 "c5266ca977": [
@@ -42864,6 +42916,69 @@
 3,
 "1 : Laminated ",
 "1: 접합유리⏎2 + 3: 강화유리"
+]
+],
+"5a69127124": [
+[
+3,
+"1 : Laminated",
+"1: 접합유리⏎2~5: 강화유리"
+]
+],
+"eb24f6c49d": [
+[
+3,
+"1 : Laminated",
+"1: 접합유리⏎2~5: 강화유리"
+]
+],
+"571ff9b015": [
+[
+3,
+"② Tempered",
+"② 강화유리,⏎접합유리(선택 사양)"
+],
+[
+3,
+"① Laminated",
+"① 접합유리"
+],
+[
+3,
+"③ Tempered",
+"③ 강화유리"
+],
+[
+3,
+"④ Tempered",
+"④ 강화유리"
+],
+[
+1,
+"Fuel tank",
+"연료탱크⏎(경유)"
+],
+[
+4,
+"Fuel tank",
+"연료탱크⏎(경유)"
+]
+],
+"69f9294455": [
+[
+4,
+"OPENING REAR",
+"전원이 없을 때 안에서"
+],
+[
+4,
+"DOORS FROM INSIDE",
+"뒷좌석 문 열기"
+],
+[
+4,
+"2. TEMPERED",
+"2. 강화유리"
 ]
 ]
 },
