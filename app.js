@@ -39,9 +39,7 @@ const guideItem = g => ({ ko: 1, b: brandOf(g), bn: g[0], pic: g[7], pt: g[3], n
 const ready = L => [...L].sort((a, b) => !a.docs.length - !b.docs.length);
 const itemName = x => `${x.bn || bname(x.b)} ${x.name}`;
 
-const card = x => { const d = x.docs[0], inner = `<span class="ph">${photo(x.pic, x.b)}${diamond(x.pt)}</span><b>${esc(x.name)}</b><small>${esc([x.yr, x.ko ? x.en : x.body].filter(Boolean).join(' · '))}</small>${x.ko && d ? (d.it[3] === 'KO' ? '<em>한국어 시트</em>' : `<small>${d.it[3] ? lang(d.it[3]) + ' ' : ''}원문</small>`) : ''}${x.note ? `<i>${esc(x.note)}</i>` : ''}`;
-  return d ? `<a class="card" href="#${d.h}">${inner}</a>` : `<div class="card off">${inner}<i>파일 준비 중</i></div>`; };
-const row = x => { const d = x.docs[0], inner = `<span class="ph">${photo(x.pic, x.b)}</span><span class="tx"><b>${esc(itemName(x))}</b><small>${esc([x.yr, x.body, x.en].filter(Boolean).join(' · '))}</small><small class="p">${PT[x.pt]}${x.note ? ` · <i>${esc(x.note)}</i>` : ''}${d ? ` · ${x.ko ? (d.it[3] === 'KO' ? '<em>한국어</em>' : `${d.it[3] ? lang(d.it[3]) + ' ' : ''}원문`) : lang(d.d[0])}` : ' · <i>파일 준비 중</i>'}</small></span>${diamond(x.pt)}`;
+const row = x => { const d = x.docs[0], inner = `<span class="ph">${photo(x.pic, x.b)}</span><span class="tx"><b>${esc(x.title || itemName(x))}</b><small>${esc([x.yr, x.body, x.en].filter(Boolean).join(' · '))}</small><small class="p">${PT[x.pt]}${x.note ? ` · <i>${esc(x.note)}</i>` : ''}${d ? ` · ${x.ko ? (d.it[3] === 'KO' ? '<em>한국어</em>' : `${d.it[3] ? lang(d.it[3]) + ' ' : ''}원문`) : lang(d.d[0])}` : ' · <i>파일 준비 중</i>'}</small></span>${diamond(x.pt)}`;
   return d ? `<a class="row" href="#${d.h}">${inner}</a>` : `<div class="row off">${inner}</div>`; };
 
 const KR = ['Hyundai', 'Kia', 'Genesis', 'SsangYong', 'Renault', 'Chevrolet'];
@@ -61,9 +59,10 @@ function home() {
 function brandPage(r) {
   const G = ready(r.guides.map(x => guideItem(x.c))), M = new Map();
   for (const x of r.cars) { const k = x.c[14]; if (!M.has(k)) M.set(k, []); M.get(k).push(carItem(x.c)); }
+  const list = L => `<div class="rows">${L.map(x => row({ ...x, title: x.name, en: x.ko ? x.en : '' })).join('')}</div>`; // 브랜드 안이라 브랜드와 영문 이름은 뺀다
   const first = L => Math.max(...L.map(x => +x.yr.slice(0, 4) || 0));
-  return (G.length ? `<h2>국내 구조 시트 <small>공식 자료 ${G.length}대</small></h2><div class="cards">${G.map(card).join('')}</div>` : '') + none(r)
-    + [...M].sort((a, b) => a[0].localeCompare(b[0], 'ko', { numeric: true }) || first(b[1]) - first(a[1])).map(([k, L]) => `<h2>${esc(k)}</h2><div class="cards">${L.map(card).join('')}</div>`).join('')
+  return (G.length ? `<h2>국내 구조 시트 <small>공식 자료 ${G.length}대</small></h2>${list(G)}` : '') + none(r)
+    + [...M].sort((a, b) => a[0].localeCompare(b[0], 'ko', { numeric: true }) || first(b[1]) - first(a[1])).map(([k, L]) => `<h2>${esc(k)}</h2>${list(L)}`).join('')
     + (M.size ? '<p class="src">차종별 시트는 유럽 판매 사양 기준입니다.</p>' : '');
 }
 const none = r => r.none.length ? `<div class="none"><b>자료를 찾지 못한 차종</b><ul>${r.none.map(({ c: [b, n] }) => `<li>${esc(b)} ${esc(n)}</li>`).join('')}</ul><p>비슷한 이름의 다른 차종 시트로 대신하지 마세요. 배터리·에어백 위치가 다릅니다.</p></div>` : '';
