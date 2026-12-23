@@ -33,8 +33,9 @@ header .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
 #dock svg{width:44px;height:28px;padding:2px 0;border-radius:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #dock [aria-current] svg{background:var(--key);color:var(--onkey)}#dock button:active svg{background:var(--line)}#dock button:disabled{opacity:.32;cursor:default}
 body{padding-bottom:60px}
-#dTop{position:fixed;right:14px;bottom:74px;z-index:6;display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);box-shadow:0 3px 14px #0003;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
-#dTop.on{opacity:1;visibility:visible}#dTop svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#dTop{position:fixed;right:14px;bottom:74px;z-index:6;display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid light-dark(#0c0d0e4d,#f3f4f54d);border-radius:50%;background:light-dark(#fff6,#1c1f2380);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+/* 바탕만 비치게 해 뒤의 글자와 그림이 읽히게 한다. 화살표는 바탕색 테를 둘러 어디서나 보인다 */
+#dTop.on{opacity:1;visibility:visible}#dTop svg{filter:drop-shadow(0 0 1.5px var(--card)) drop-shadow(0 0 1.5px var(--card));width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 main{padding-bottom:32px;min-height:70vh}
 /* 브랜드 화면에서는 검색창 대신 뒤로 가기·브랜드 이름·동력원이 위에 남는다. */
