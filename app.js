@@ -10,7 +10,7 @@ const LANG = { EN: '영어', DE: '독일어', FR: '프랑스어', ES: '스페인
 const lang = l => LANG[l] ?? '기타 언어';
 try { localStorage.removeItem('rs.recent'); } catch { /* 예전에 쓰던 '최근 본 시트' 기록 */ }
 const st = { q: '', pt: '', brand: -1, big: false, max: 40 };
-let D, IX, saving = false;
+let D, IX, saving = false, kept = Promise.resolve(null); // kept: 저장한 시트를 관리하는 lib/saved.js
 
 export const legendHtml = () => `<div class="lg"><h2>동력원 — 차 사진 옆 마름모</h2><ul>${Object.keys(PT).map(p => `<li>${diamond(p)}<span><b>${PT[p]}</b></span></li>`).join('')}</ul>` + LEGEND.map(([t, l]) => `<h2>${t}</h2><ul>` + l.map(([i, n, d]) => `<li>${icon(i)}<span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span></li>`).join('') + '</ul>').join('')
   + '<p class="tip">ISO 17840 기호를 단순화해 그렸습니다. 2015년 전후의 옛 시트는 모양과 색이 조금 다를 수 있습니다.</p></div>';
@@ -78,7 +78,7 @@ function render() {
   const chips = `<div class="chips" role="group" aria-label="동력원">${[['', '전체'], ['E', '전기'], ['H', '하이브리드'], ['F', '수소'], ['G', '휘발유·경유'], ['L', 'LPG·CNG']].map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${st.pt === k}">${n}</button>`).join('')}</div>`;
   if (!typed && st.brand >= 0) {
     out.innerHTML = `<div class="stick"><div class="title"><button type="button" id="tback" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h1>${esc(bname(st.brand))}</h1><button type="button" id="keep"${framed ? ' hidden' : ''}>기기에 저장</button></div>${chips}<p id="keepMsg" role="status" hidden></p></div>${otherKind(r)}${brandPage(r)}`;
-    $('tback').onclick = up; $('keep').onclick = () => keep(all);
+    $('tback').onclick = up; $('keep').onclick = () => keep(all); page = all; mark();
   } else if (!typed && !st.pt) out.innerHTML = home();
   else {
     const g = ready(r.guides.slice(0, st.max).map(x => guideItem(x.c))), c = r.cars.slice(0, st.max).map(x => carItem(x.c)), rest = r.cars.length + r.guides.length - g.length - c.length;
@@ -102,15 +102,49 @@ async function keep(r) {
   const can = await offlineReady(); if (!say.isConnected) return; $('keep').disabled = false;
   if (can === 'wait') { say.textContent = '앱을 기기에 담는 중입니다. 잠시 뒤 다시 눌러 주세요.'; return; }
   if (can === 'no') { say.innerHTML = '<b>이 화면에서는 저장할 수 없습니다.</b> 통신이 끊기면 열리지 않습니다. Safari나 Chrome에서 이 주소를 열어 저장해 주세요.'; return; }
-  const { files } = await import('./lib/viewer.js'), U = new Set(); let kb = 0; const seen = new Set();
-  for (const x of [...r.guides.map(x => guideItem(x.c)), ...r.cars.map(x => carItem(x.c))]) for (const { d, h } of x.docs) { if (/^sheet-.*-g/.test(h)) continue; const s = spec(h); if (!s || !s.id || seen.has(s.id)) continue; seen.add(s.id); kb += s.kb; files(s).forEach(u => U.add(u)); if (x.pic) U.add(`img/car/${x.pic}.webp`); }
-  const m = $('keepMsg'), b = $('keep'), mb = Math.round(kb / 1000); m.hidden = false;
-  m.innerHTML = `시트 ${seen.size}건, 약 ${mb}MB를 이 기기에 저장합니다. <button type="button" id="keepGo">저장 시작</button>`;
+  const K = await kept; if (!say.isConnected) return; if (!K) { say.textContent = '저장할 준비를 하지 못했습니다. 새로 고침해 주세요.'; return; }
+  const M = docsOf(r), L = [...M.values()].filter(x => !K.fresh(x.s.id)), b = $('keep');
+  if (!L.length) { say.textContent = `이미 저장되어 있고 모두 최신 자료입니다. 시트 ${M.size}건은 통신이 끊겨도 열립니다.`; return; }
+  say.innerHTML = `시트 ${L.length}건, 약 ${Math.max(1, Math.round(L.reduce((n, x) => n + x.s.kb, 0) / 1000))}MB를 이 기기에 저장합니다. <button type="button" id="keepGo">저장 시작</button>`;
   $('keepGo').onclick = async () => {
-    b.disabled = saving = true; const c = await caches.open('sheets-v2'), L = [...U]; let i = 0, ok = 0, bad = 0; navigator.storage?.persist?.().catch(() => {});
-    await Promise.all(Array.from({ length: 6 }, async () => { while (i < L.length) { const u = L[i++]; try { if (!await c.match(u)) { const q = await fetch(u); if (!q.ok) throw 0; await c.put(u, q); } ok++; } catch { bad++; } if ((ok + bad) % 10 === 0) m.textContent = `저장 중 ${Math.round((ok + bad) / L.length * 100)}%`; } }));
-    saving = false; m.textContent = bad ? `${bad}개 파일을 저장하지 못했습니다. 저장 공간과 통신을 확인하고 다시 눌러 주세요.` : `저장했습니다. ${bname(st.brand)} 시트 ${seen.size}건은 통신이 끊겨도 열립니다.`; b.disabled = false; if (!bad) setTimeout(() => { m.hidden = true; }, 8000);
+    if (saving) { say.textContent = '다른 시트를 받는 중입니다. 잠시 뒤 다시 눌러 주세요.'; return; }
+    b.disabled = saving = true; navigator.storage?.persist?.().catch(() => {}); say.textContent = '저장 중입니다…';
+    const bad = await K.take(L.map(x => x.s), (i, n) => { say.textContent = `저장 중 ${i}/${n}건`; }, [...new Set(L.map(x => x.pic).filter(Boolean))].map(p => `img/car/${p}.webp`));
+    b.disabled = saving = false; say.textContent = bad ? `${bad}건을 저장하지 못했습니다. 저장 공간과 통신을 확인하고 다시 눌러 주세요.` : `저장했습니다. ${bname(st.brand)} 시트 ${M.size}건은 통신이 끊겨도 열립니다.`; mark(); if (!bad) setTimeout(() => { say.hidden = true; }, 8000);
   };
+}
+// 저장할 수 있는 시트. 두꺼운 유럽 대응 가이드는 뺀다.
+function docsOf(r) {
+  const M = new Map();
+  for (const x of [...r.guides.map(x => guideItem(x.c)), ...r.cars.map(x => carItem(x.c))]) for (const { h } of x.docs) { if (/^sheet-.*-g/.test(h)) continue; const s = spec(h); if (s?.id && !M.has(s.id)) M.set(s.id, { s, pic: x.pic }); }
+  return M;
+}
+// 브랜드 화면의 저장 단추에 지금 상태를 적는다.
+let page = null;
+async function mark() {
+  const b = $('keep'), K = await kept; if (!b?.isConnected || !K || !page) return;
+  const L = [...docsOf(page).keys()], left = L.filter(id => !K.fresh(id)).length; b.textContent = !L.length || !L.some(K.known) ? '기기에 저장' : left ? `${left}건 더 저장` : '저장됨';
+}
+// 저장한 뒤에 자료가 바뀐 시트를 새로 받는다. 받지 못했거나 양이 많으면 화면에 알리고 누르게 한다.
+let bar;
+function tell(h) {
+  if (!bar) { bar = document.createElement('p'); bar.id = 'fresh'; bar.setAttribute('role', 'status'); $('list').prepend(bar); }
+  bar.hidden = !h; bar.innerHTML = h; const b = bar.querySelector('button'); if (b) b.onclick = () => renew(true);
+}
+async function renew(force) {
+  const K = await kept; if (!K || saving) return; const L = K.stale(); if (!L.length) return tell('');
+  const mb = Math.round(K.weight(L));
+  if (!force && (navigator.connection?.saveData || mb > 10)) return tell(`<b>저장한 시트 ${L.length}건의 자료가 바뀌었습니다.</b> 새로 받을 때까지는 저장해 둔 예전 자료로 열립니다.${mb ? ` 약 ${mb}MB` : ''} <button type="button">새로 받기</button>`);
+  saving = true; if (navigator.onLine) tell(`저장한 시트 ${L.length}건을 새 자료로 바꾸는 중입니다…`);
+  const bad = await K.take(L); saving = false; mark(); outdated();
+  tell(bad ? `<b>저장한 시트 ${bad}건의 새 자료를 아직 받지 못했습니다.</b> 그때까지는 저장해 둔 예전 자료로 열립니다. <button type="button">다시 받기</button>` : `저장한 시트 ${L.length}건을 새 자료로 바꿨습니다.`);
+  if (!bad) setTimeout(() => { if (!saving) tell(''); }, 8000);
+}
+// 보고 있는 시트가 예전 자료면 시트 위에 적는다.
+async function outdated() {
+  const K = await kept, s = spec(hash()), old = $('old'); if (!K || !s?.id || s.guide) return;
+  if (K.known(s.id) && !K.fresh(s.id)) { if (!old) $('view').querySelector('.car')?.insertAdjacentHTML('beforebegin', '<p id="old">저장해 둔 예전 자료로 보여 줍니다. 통신이 되면 새 자료로 바뀝니다.</p>'); }
+  else if (old) { old.innerHTML = '새 자료를 받았습니다. <button type="button">새로 열기</button>'; old.firstElementChild.onclick = () => route(); }
 }
 
 // 주소(#sheet-…, #guide-…)를 뷰어가 쓸 값으로 바꾼다.
@@ -157,8 +191,8 @@ async function route(e) {
     for (const e of [$('top'), $('list'), $('foot')]) e.hidden = true;
     $('view').hidden = false; scrollTo(0, 0); dock();
     const { x } = s, { show } = await import('./lib/viewer.js'); if (trail[cur] !== me) return;
-    return show($('view'), { ...s, title: itemName(x), sub: [x.yr, x.ko ? x.en : x.body, PT[x.pt]].filter(Boolean).join(' · '), framed, store, legendHtml,
-      head: `<span class="ph">${photo(x.pic, x.b)}</span>${logo(x.b)}`, badge: diamond(x.pt), docs: x.docs, back: up });
+    const done = show($('view'), { ...s, title: itemName(x), sub: [x.yr, x.ko ? x.en : x.body, PT[x.pt]].filter(Boolean).join(' · '), framed, store, legendHtml,
+      head: `<span class="ph">${photo(x.pic, x.b)}</span>${logo(x.b)}`, badge: diamond(x.pt), docs: x.docs, back: up }); outdated(); return done;
   }
   if (!$('view').hidden) { (await import('./lib/viewer.js')).close(); if (trail[cur] !== me) return; }
   for (const e of [$('top'), $('list'), $('foot')]) e.hidden = false;
@@ -194,13 +228,14 @@ async function boot() {
   K.addEventListener('click', () => { if (slid) slid = false; else setKind(!st.big); });
   // 시트 안에서 구조 시트와 대응 가이드를 오가는 것은 같은 화면으로 친다. 뒤로 가면 바로 목록이 나온다.
   $('view').addEventListener('click', e => { const a = e.target.closest('.docs a'); if (a) { e.preventDefault(); go(a.hash.slice(1), true); } });
-  $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dSet').onclick = () => openSettings({ store, date: D.date, source: $('foot').innerHTML, busy: () => saving, where: '#' + (hash() || 'home') }); $('dTop').onclick = () => scrollTo(0, 0);
+  $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dSet').onclick = () => openSettings({ store, date: D.date, source: $('foot').innerHTML, busy: () => saving, stale: async () => (await kept)?.stale().length || 0, forget: async () => { await (await kept)?.forget(); tell(''); mark(); }, where: '#' + (hash() || 'home') }); $('dTop').onclick = () => scrollTo(0, 0);
   $('dHome').onclick = () => { if ($('dHome').hasAttribute('aria-current')) scrollTo(0, 0); else go('home'); };
   // 자판은 누른 바로 그 순간에만 띄울 수 있어(아이폰) 화면을 바꾸기 전에 검색창부터 잡는다.
   $('dFind').onclick = () => { const doc = isDoc(hash()); $('top').hidden = false; $('q').focus({ preventScroll: true }); $('q').select(); if (doc) go('home'); else scrollTo(0, 0); };
   addEventListener('scroll', topBtn, { passive: true });
   addEventListener('hashchange', route);
   await route();
+  if ('caches' in window && !framed) { kept = import('./lib/saved.js').then(async m => { await m.load(D); return m; }).catch(e => { console.error(e); return null; }); mark(); outdated(); renew(); addEventListener('online', () => renew()); }
   if (!store.get('ack', 0)) { const d = $('ask');
     d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM12 7.5v4.5M12 15v.1"/></svg><h2 id="askT">사용 전 확인</h2><p>구조 시트의 원저작자는 차량 제조사입니다. 유럽 시트는 유럽 판매 사양 기준이라 국내 차량과 배터리·에어백 위치가 다를 수 있습니다. 현장 지휘관의 판단과 소방청 표준작전절차가 우선합니다.</p><button type="button" id="ack">확인했습니다</button>';
     $('ack').onclick = () => { store.set('ack', 1); d.close(); }; d.showModal(); }

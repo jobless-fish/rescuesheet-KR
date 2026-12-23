@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { revs } from '../scripts/rev.mjs';
 const at = p => new URL('../' + p, import.meta.url), D = JSON.parse(fs.readFileSync(at('data/index.json')));
 const hold = fs.readFileSync(at('sources/hold.txt'), 'utf8').split('\n').filter(l => l[0] !== '#').flatMap(l => l.split(/\s+/)).filter(Boolean);
 const sheets = D.cars.flatMap(c => c[9]), copies = sheets.filter(d => d.length > 3), manuals = D.guides.flatMap(g => g[6].flatMap(i => i[5]));
@@ -18,3 +19,6 @@ test('로고와 차 사진이 모두 있다', () => { for (const b of D.brands) 
 test('같은 자리에 어두운 화면용 로고도 있다', () => { for (const b of D.brands) fs.accessSync(at('img/logo/' + b[3].replace('.', '-d.'))); });
 test('국내 자료의 언어 표시: 영문 자료를 한국어로 적지 않는다', () => { for (const g of D.guides) for (const i of g[6]) if (i[5].length) { assert.ok(['KO', 'EN'].includes(i[3]), i[4]); if (/영문|_EN\b/.test(i[1])) assert.equal(i[3], 'EN', i[1]); if (/국문|한글/.test(i[1])) assert.equal(i[3], 'KO', i[1]); } });
 test('장 바로가기: 구조 시트 뒤에 있고, 화재·침수를 빼면 장 순서와 쪽 순서가 같다', () => { for (const [id, , , , , end, J] of manuals) { assert.ok(J.every(([, p]) => p > end), id); const L = J.filter(([s]) => s !== 6 && s !== 7).map(([, p]) => p); assert.deepEqual(L, [...L].sort((a, b) => a - b), id); } });
+test('시트 판 번호가 지금 파일과 맞는다(다르면 node scripts/rev.mjs)', () => { const a = JSON.parse(fs.readFileSync(at('data/rev.json'))), b = revs(); assert.deepEqual(Object.keys(b).filter(k => a[k] !== b[k]), []); assert.equal(Object.keys(a).length, Object.keys(b).length); });
+test('기기에 담을 앱 파일이 모두 있고, 앱이 쓰는 모듈이 빠지지 않았다', () => { const sw = fs.readFileSync(at('sw.js'), 'utf8'), F = [...sw.match(/const FILES = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]); for (const f of F) if (f !== './') fs.accessSync(at(f));
+  const seen = new Set(), go = f => { if (seen.has(f)) return; seen.add(f); assert.ok(F.includes(f), f); for (const m of fs.readFileSync(at(f), 'utf8').matchAll(/(?:from |import\()'(\.[^']+\.js)'/g)) go(new URL(m[1], 'x://x/' + f).pathname.slice(1)); }; go('app.js'); assert.ok(seen.size > 6); for (const f of sw.match(/const FIXED = \{([^}]*)\}/)[1].matchAll(/'([^']+)': \d/g)) fs.accessSync(at(f[1])); });
