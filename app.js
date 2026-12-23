@@ -9,7 +9,7 @@ const framed = window.top !== window.self; // 다른 페이지 안에 끼워진 
 const LANG = { EN: '영어', DE: '독일어', FR: '프랑스어', ES: '스페인어', KO: '한국어' };
 const lang = l => LANG[l] ?? '기타 언어';
 try { localStorage.removeItem('rs.recent'); } catch { /* 예전에 쓰던 '최근 본 시트' 기록 */ }
-const st = { q: '', pt: '', brand: -1, big: false, max: 40 };
+const st = { q: '', pt: '', brand: -1, big: false, max: 40, fav: false }; // fav: 즐겨찾기 화면
 let D, IX, saving = false, kept = Promise.resolve(null); // kept: 저장한 시트를 관리하는 lib/saved.js
 
 export const legendHtml = () => `<div class="lg"><h2>동력원 — 차 사진 옆 마름모</h2><ul>${Object.keys(PT).map(p => `<li>${diamond(p)}<span><b>${PT[p]}</b></span></li>`).join('')}</ul>` + LEGEND.map(([t, l]) => `<h2>${t}</h2><ul>` + l.map(([i, n, d]) => `<li>${icon(i)}<span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span></li>`).join('') + '</ul>').join('')
@@ -69,6 +69,22 @@ function brandPage(r) {
 }
 const none = r => r.none.length ? `<div class="none"><b>자료를 찾지 못한 차종</b><ul>${r.none.map(({ c: [b, n] }) => `<li>${esc(b)} ${esc(n)}</li>`).join('')}</ul><p>비슷한 이름의 다른 차종 시트로 대신하지 마세요. 배터리·에어백 위치가 다릅니다.</p></div>` : '';
 
+// 즐겨찾기는 차마다 이 기기에만 적어 둔다. 나중에 넣은 차가 앞에 온다. 적는 값은 자료 주소에서 문서 번호를 뺀 것(sheet-414, guide-K2834)이다.
+const marks = x => x.docs.map(d => d.h.replace(/-[sg]?\d$/, '')), favs = () => { const L = store.get('fav', []); return Array.isArray(L) ? L : []; };
+const isFav = x => favs().some(k => marks(x).includes(k));
+const flip = x => { const m = marks(x); store.set('fav', isFav(x) ? favs().filter(k => !m.includes(k)) : [m[0], ...favs()]); return isFav(x); };
+function favList() {
+  const at = new Map(favs().map((k, i) => [k, i])), has = f => r => { const x = f(r.c), k = marks(x).find(k => at.has(k)); return k ? [{ ...r, x, at: at.get(k) }] : []; };
+  return { guides: at.size ? IX.guides.flatMap(has(guideItem)) : [], cars: at.size ? IX.cars.flatMap(has(carItem)) : [] };
+}
+function favPage(all) {
+  const r = byKind(all, st.big), L = [...r.guides, ...r.cars].sort((a, b) => a.at - b.at);
+  if (!L.length) return '<h2>즐겨찾기</h2><p class="empty"><b>아직 즐겨찾기한 차가 없습니다.</b><br>시트를 열고 차 이름 옆의 별을 누르면 여기에 모입니다.</p>';
+  const can = !framed && docsOf(all).size; // 저장할 사본이 있을 때만 저장 단추를 둔다
+  return `<div class="title tab"><h1>즐겨찾기</h1><button type="button" id="keep"${can ? '' : ' hidden'}>기기에 저장</button></div><p id="keepMsg" role="status" hidden></p>${otherKind(r)}<div class="rows">${L.map(r => row(r.x)).join('')}</div>`
+    + (can ? '<p class="src">기기에 저장을 눌러 두면 통신이 끊겨도 열립니다.</p>' : '');
+}
+
 const KIND = big => big ? '트럭·버스' : '일반차';
 const otherKind = r => r.swapped ? `<p class="other">${KIND(st.big)} 자료가 없어 ${KIND(!st.big)} 자료를 보여 드립니다.</p>` : r.other ? `<button type="button" class="other">${KIND(!st.big)} 자료도 ${r.other}건 있습니다<b>보기</b></button>` : '';
 
@@ -79,7 +95,8 @@ function render() {
   if (!typed && st.brand >= 0) {
     out.innerHTML = `<div class="stick"><div class="title"><button type="button" id="tback" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h1>${esc(bname(st.brand))}</h1><button type="button" id="keep"${framed ? ' hidden' : ''}>기기에 저장</button></div>${chips}<p id="keepMsg" role="status" hidden></p></div>${otherKind(r)}${brandPage(r)}`;
     $('tback').onclick = up; $('keep').onclick = () => keep(all); page = all; mark();
-  } else if (!typed && !st.pt) out.innerHTML = home();
+  } else if (!typed && st.fav) { const all = favList(); out.innerHTML = favPage(all); if ($('keep')) { $('keep').onclick = () => keep(all); page = all; mark(); } }
+  else if (!typed && !st.pt) out.innerHTML = home();
   else {
     const g = ready(r.guides.slice(0, st.max).map(x => guideItem(x.c))), c = r.cars.slice(0, st.max).map(x => carItem(x.c)), rest = r.cars.length + r.guides.length - g.length - c.length;
     out.innerHTML = chips + otherKind(r) + (g.length ? `<h2>국내 구조 시트 <small>공식 자료 ${r.guides.length}대</small></h2><div class="rows">${g.map(row).join('')}</div>` : '') + none(r)
@@ -98,7 +115,7 @@ async function offlineReady() {
   try { const r = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 10000))]); if (r?.active && await caches.match('data/index.json')) return 'yes'; return await navigator.serviceWorker.getRegistration() ? 'wait' : 'no'; } catch { return 'no'; }
 }
 async function keep(r) {
-  const say = $('keepMsg'); $('keep').disabled = true; say.hidden = false; say.textContent = '저장할 수 있는지 확인하는 중입니다…';
+  const say = $('keepMsg'), who = st.fav ? '즐겨찾기한' : bname(st.brand); $('keep').disabled = true; say.hidden = false; say.textContent = '저장할 수 있는지 확인하는 중입니다…';
   const can = await offlineReady(); if (!say.isConnected) return; $('keep').disabled = false;
   if (can === 'wait') { say.textContent = '앱을 기기에 담는 중입니다. 잠시 뒤 다시 눌러 주세요.'; return; }
   if (can === 'no') { say.innerHTML = '<b>이 화면에서는 저장할 수 없습니다.</b> 통신이 끊기면 열리지 않습니다. Safari나 Chrome에서 이 주소를 열어 저장해 주세요.'; return; }
@@ -110,7 +127,7 @@ async function keep(r) {
     if (saving) { say.textContent = '다른 시트를 받는 중입니다. 잠시 뒤 다시 눌러 주세요.'; return; }
     b.disabled = saving = true; navigator.storage?.persist?.().catch(() => {}); say.textContent = '저장 중입니다…';
     const bad = await K.take(L.map(x => x.s), (i, n) => { say.textContent = `저장 중 ${i}/${n}건`; }, [...new Set(L.map(x => x.pic).filter(Boolean))].map(p => `img/car/${p}.webp`));
-    b.disabled = saving = false; say.textContent = bad ? `${bad}건을 저장하지 못했습니다. 저장 공간과 통신을 확인하고 다시 눌러 주세요.` : `저장했습니다. ${bname(st.brand)} 시트 ${M.size}건은 통신이 끊겨도 열립니다.`; mark(); if (!bad) setTimeout(() => { say.hidden = true; }, 8000);
+    b.disabled = saving = false; say.textContent = bad ? `${bad}건을 저장하지 못했습니다. 저장 공간과 통신을 확인하고 다시 눌러 주세요.` : `저장했습니다. ${who} 시트 ${M.size}건은 통신이 끊겨도 열립니다.`; mark(); if (!bad) setTimeout(() => { say.hidden = true; }, 8000);
   };
 }
 // 저장할 수 있는 시트. 두꺼운 유럽 대응 가이드는 뺀다.
@@ -119,7 +136,7 @@ function docsOf(r) {
   for (const x of [...r.guides.map(x => guideItem(x.c)), ...r.cars.map(x => carItem(x.c))]) for (const { h } of x.docs) { if (/^sheet-.*-g/.test(h)) continue; const s = spec(h); if (s?.id && !M.has(s.id)) M.set(s.id, { s, pic: x.pic }); }
   return M;
 }
-// 브랜드 화면의 저장 단추에 지금 상태를 적는다.
+// 브랜드와 즐겨찾기 화면의 저장 단추에 지금 상태를 적는다.
 let page = null;
 async function mark() {
   const b = $('keep'), K = await kept; if (!b?.isConnected || !K || !page) return;
@@ -179,8 +196,8 @@ function up() {
   const b = isDoc(h) ? spec(h)?.x.b : -1; go(b >= 0 ? `brand-${b}` : 'home', true);
 }
 function dock() {
-  const h = hash(), home = !isDoc(h) && st.brand < 0 && !st.q.trim();
-  $('dBack').disabled = home; $('dHome').toggleAttribute('aria-current', home); topBtn();
+  const h = hash(), list = !isDoc(h) && st.brand < 0 && !st.q.trim(), home = list && !st.fav;
+  $('dBack').disabled = home; $('dHome').toggleAttribute('aria-current', home); $('dFav').toggleAttribute('aria-current', list && st.fav); topBtn();
 }
 // 전체의 20% 넘게 내려가면 맨 위 단추를 띄운다. 조금만 넘치는 짧은 화면에서는 띄우지 않는다.
 function topBtn() { const max = document.documentElement.scrollHeight - innerHeight; $('dTop').classList.toggle('on', max > innerHeight / 2 && scrollY >= max * .2); }
@@ -192,13 +209,14 @@ async function route(e) {
     $('view').hidden = false; scrollTo(0, 0); dock();
     const { x } = s, { show } = await import('./lib/viewer.js'); if (trail[cur] !== me) return;
     const done = show($('view'), { ...s, title: itemName(x), sub: [x.yr, x.ko ? x.en : x.body, PT[x.pt]].filter(Boolean).join(' · '), framed, store, legendHtml,
-      head: `<span class="ph">${photo(x.pic, x.b)}</span>${logo(x.b)}`, badge: diamond(x.pt), docs: x.docs, back: up }); outdated(); return done;
+      head: `<span class="ph">${photo(x.pic, x.b)}</span>${logo(x.b)}`, badge: diamond(x.pt), fav: { on: isFav(x), flip: () => flip(x) }, docs: x.docs, back: up }); outdated(); return done;
   }
   if (!$('view').hidden) { (await import('./lib/viewer.js')).close(); if (trail[cur] !== me) return; }
   for (const e of [$('top'), $('list'), $('foot')]) e.hidden = false;
   $('view').hidden = true; $('view').innerHTML = '';
   const typed = h === 'search', b = /^brand-(\d+)$/.exec(h), nb = typed ? st.brand : b && D.brands[+b[1]] ? +b[1] : -1;
   if (!typed && (nb < 0 || nb !== st.brand)) { st.pt = ''; st.max = 40; }
+  if (!typed) st.fav = h === 'fav';
   st.brand = nb; st.q = $('q').value = typed ? me.q || '' : '';
   render(); scrollTo(0, me.y); dock();
 }
@@ -237,8 +255,7 @@ async function boot() {
   $('view').addEventListener('click', e => { const a = e.target.closest('.docs a'); if (a) { e.preventDefault(); go(a.hash.slice(1), true); } });
   $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dSet').onclick = () => openSettings({ store, date: D.date, source: $('foot').innerHTML, busy: () => saving, stale: async () => (await kept)?.stale().length || 0, forget: async () => { await (await kept)?.forget(); tell(''); mark(); }, where: '#' + (hash() || 'home'), screen: seeing() }); $('dTop').onclick = () => scrollTo(0, 0);
   $('dHome').onclick = () => { if ($('dHome').hasAttribute('aria-current')) scrollTo(0, 0); else go('home'); };
-  // 자판은 누른 바로 그 순간에만 띄울 수 있어(아이폰) 화면을 바꾸기 전에 검색창부터 잡는다.
-  $('dFind').onclick = () => { const doc = isDoc(hash()); $('top').hidden = false; $('q').focus({ preventScroll: true }); $('q').select(); if (doc) go('home'); else scrollTo(0, 0); };
+  $('dFav').onclick = () => { if ($('dFav').hasAttribute('aria-current')) scrollTo(0, 0); else go('fav'); };
   addEventListener('scroll', topBtn, { passive: true });
   addEventListener('hashchange', route);
   await route();
