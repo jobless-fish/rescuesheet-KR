@@ -406,6 +406,16 @@ Kia | ^PV5 Cargo | * | PV5 카고 (SW1) | 피브이5 전기차
 Kia | ^PV5 Passenger | * | PV5 패신저 (SW1) | 피브이5 전기차
 Kia | ^Seltos | 2026 | 셀토스 (SP3)
 SsangYong | ^Actyon Sports | * | 코란도 스포츠 | 액티언스포츠 korando
+SsangYong | ^Torres$ | * | 토레스 (J100) | kgm
+SsangYong | ^Torres Hybrid | * | 토레스 하이브리드 (J140) | kgm
+SsangYong | ^Torres EVX Van | * | 토레스 EVX 밴 (U105) | kgm 전기차
+SsangYong | ^Torres EVX$ | * | 토레스 EVX (U100) | kgm 전기차
+SsangYong | ^Actyon Hybrid | * | 액티언 하이브리드 (J145) | kgm
+SsangYong | ^Actyon$ | 2024 | 액티언 (J120) | kgm
+SsangYong | ^Musso EV | * | 무쏘 EV (O100) | kgm 전기차 픽업
+SsangYong | ^Musso$ | 2026 | 무쏘 · 무쏘 그랜드 (Q300) | kgm 픽업
+SsangYong | ^Musso$ | 2019 | 렉스턴 스포츠 · 칸 | khan rexton sports 무쏘 픽업 kgm
+SsangYong | ^Korando e-Motion | * | 코란도 이모션 (E100) | 코란도 e-모션 전기차
 SsangYong | ^Actyon$ | * | 액티언
 SsangYong | ^Korando | 2010 | 코란도 C
 SsangYong | ^Korando | 2017 | 코란도 C
@@ -417,6 +427,10 @@ SsangYong | ^Rodius | * | 코란도 투리스모 | 로디우스 korando
 SsangYong | ^Tivoli | * | 티볼리
 SsangYong | ^XLV | * | 티볼리 에어 | tivoli
 Genesis | ^GV60 | * | GV60 (JW) | 전기차
+Genesis | ^GV70 Electrified | 2021 | GV70 일렉트리파이드 (JK) | 전기차 ev
+Genesis | ^GV70 Electrified | 2024 | GV70 일렉트리파이드 (JK 부분변경) | 전기차 ev
+Genesis | ^G80 Electrified | 2021 | G80 일렉트리파이드 (RG3) | 전기차 ev
+Genesis | ^G80 Electrified | 2024 | G80 일렉트리파이드 (RG3 부분변경) | 전기차 ev
 Genesis | ^GV70 | * | GV70 (JK)
 Genesis | ^GV80 | * | GV80 (JX)
 Genesis | ^G90 | * | G90 (RS4)
@@ -429,6 +443,7 @@ Renault | ^Koleos | 2008 | QM5 | 꼴레오스 콜레오스
 Renault | ^Koleos | 2016 | QM6 | 꼴레오스 콜레오스
 Renault | ^Fluence ZE | * | SM3 Z.E. | 플루언스 전기차
 Renault | ^Fluence$ | * | SM3 | 플루언스
+Renault | ^Latitude | * | SM5 (L43) | 래티튜드 르노삼성
 Renault | ^Talisman | * | SM6 | 탈리스만
 Renault | ^Arkana | * | XM3 · 아르카나
 Renault | ^Clio$ | 2012 | 클리오
@@ -439,6 +454,9 @@ Renault | ^Scenic E-Tech | * | 세닉 E-Tech | 전기차
 Chevrolet | ^Aveo | * | 아베오
 Chevrolet | ^Captiva | * | 캡티바
 Chevrolet | ^Cruze | * | 크루즈 | 라세티프리미어
+Tesla | ^Cybertruck | * | 사이버트럭 | 전기차 픽업
+Chevrolet | ^Malibu Hybrid | * | 말리부 하이브리드
+Chevrolet | ^Traverse | * | 트래버스
 Chevrolet | ^Malibu | * | 말리부
 Chevrolet | ^Orlando | * | 올란도
 Chevrolet | ^Spark | 2010 | 스파크 | 마티즈크리에이티브 마티즈
@@ -480,20 +498,18 @@ Chevrolet | ^Corvette | * | 콜벳 | 코르벳
 기아 | 프레지오 · 그랜버드 | 승합차 버스
 기아 | 타스만 | tasman 픽업 | 2025
 기아 | 봉고 3 디젤·LPG | bongo 트럭
-KG모빌리티 | 토레스 가솔린 · 액티언 (2024~) | torres 쌍용 kgm | 2022
-KG모빌리티 | 렉스턴 스포츠 · 무쏘 · 무쏘 EV | rexton musso 쌍용 kgm 픽업
+KG모빌리티 | 무쏘 1세대 · 무쏘 스포츠 (1993~2006) | musso 쌍용 픽업
 KG모빌리티 | 체어맨 | chairman 쌍용
 KG모빌리티 | 렉스턴 1·2세대 (2001~2012) | rexton 쌍용
 KG모빌리티 | 이스타나 | istana 쌍용 승합차
-르노코리아 | SM5 · SM7 | 르노삼성
+르노코리아 | SM5 1·2세대 (1998~2009) · SM7 | 르노삼성
 르노코리아 | 그랑 콜레오스 | grand koleos 르노삼성 | 2024
 르노코리아 | 필랑트 | filante 르노삼성 | 2026
 쉐보레 | 스파크 2세대 (2015~) | spark 한국지엠 | 2015
 쉐보레 | 트랙스 크로스오버 (2023~) | trax 한국지엠 | 2023
 쉐보레 | 트레일블레이저 | trailblazer 한국지엠 | 2020
-쉐보레 | 이쿼녹스 · 트래버스 · 타호 · 콜로라도 | equinox traverse 한국지엠
+쉐보레 | 이쿼녹스 · 타호 · 콜로라도 | equinox tahoe colorado 한국지엠
 쉐보레 | 다마스 · 라보 | damas labo 한국지엠 트럭
 쉐보레 | 토스카 · 임팔라 · 알페온 · 윈스톰 | tosca impala alpheon winstorm 한국지엠 대우
 쉐보레 | 마티즈 · 라세티 · 칼로스 · 젠트라 (2009년 이전) | matiz lacetti kalos gentra 한국지엠 대우
 타타대우 | 프리마 · 노부스 · 더쎈 (디젤) | 트럭 화물차
-테슬라 | 사이버트럭 | cybertruck 전기차 픽업
