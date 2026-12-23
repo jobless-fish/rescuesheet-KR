@@ -1,6 +1,6 @@
 // 실행: node --test
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { prepare, search } from '../lib/search.js';
+import { prepare, search, byKind } from '../lib/search.js';
 import { DICT, SECTIONS } from '../lib/glossary.js';
 import { key, match, toBlocks, toLines } from '../lib/blocks.js';
 const D = JSON.parse(fs.readFileSync(new URL('../data/index.json', import.meta.url))), IX = prepare(D);
@@ -27,6 +27,12 @@ test('자료를 찾지 못한 차종도 연식을 따진다', () => { assert.dee
 test('동력 필터', () => { for (const [p, ok] of [['E', 'E'], ['F', 'F'], ['L', 'LCN']]) { const r = search(IX, { q: '', brand: -1, pt: p }); assert.ok(r.cars.length); assert.ok(r.cars.every(x => ok.includes(x.pt))); } });
 test('유럽 문서는 저장소 사본이거나 Euro Rescue 원본 주소다', () => { let n = 0; for (const c of D.cars) for (const d of [...c[9], ...c[10]]) { assert.match(d[1], d.length > 3 ? /^[0-9a-f]{10}$/ : /^[a-z]{2}\/[0-9a-f-]{36}-[0-9a-f]{64}\.pdf$/i); n++; } assert.ok(n > 3000); });
 test('모든 브랜드가 한글 이름을 가진다', () => assert.deepEqual(D.brands.filter(b => !b[1]).map(b => b[0]), []));
+test('일반차/트럭 토글: 가린 자료는 반드시 건수로 알려 준다', () => {
+  const n = r => r.guides.length + r.cars.length;
+  for (const o of [...D.brands.map((_, i) => ({ brand: i })), ...['볼보', '포터', '버스', '벤츠', '스카니아', '싼타페'].map(q => ({ q }))]) for (const big of [false, true]) {
+    const all = search(IX, o), r = byKind(all, big); assert.equal(n(r) + r.other, n(r.swapped ? { guides: all.guides.filter(x => x.big !== big), cars: all.cars.filter(x => x.big !== big) } : all), JSON.stringify(o)); assert.equal(n(r) > 0, n(all) > 0, JSON.stringify(o)); if (r.swapped) assert.equal(n(r), n(all)); }
+  assert.ok(byKind(search(IX, { q: '포터' }), true).swapped); assert.ok(byKind(search(IX, { q: '볼보' }), false).other > 0);
+});
 test('용어집은 정확히 같은 문구만 바꾼다', () => {
   const L = s => [[{ s, x: 0, y: 0, w: 1, h: 1 }]];
   assert.equal(match(L('Airbag'), DICT)[0].ko, '에어백'); assert.equal(match(L('① Disconnect the negative(-) terminal'), DICT)[0].ko, '음극(−) 단자를 분리한다');

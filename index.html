@@ -18,7 +18,7 @@
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="구조시트 검색 아이콘과 사용법: 차 이름·초성·연식으로 검색, 차를 누르면 시트가 바로 열림, 저장해 두면 통신 없이도 열림">
+<meta property="og:image:alt" content="구조시트 검색 아이콘과 사용법: 차 이름·초성·연식으로 검색, 차를 누르면 시트가 바로 열림, 브랜드별로 저장하면 통신 없이도 열림">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -34,15 +34,20 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
     <input id="q" type="search" placeholder="차 이름 검색" aria-label="차 이름, 초성, 연식으로 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
   </form>
-  <div id="kind" role="group" aria-label="차량 종류">
-    <button type="button" data-k="" aria-label="승용차"><svg viewBox="0 0 48 24"><path d="M3 17v-4c0-1.5 1-2.3 2.5-2.600L12 9l5-4.200C18 4 19.200 3.700 20.500 3.700h8c1.600 0 3 .5 4.200 1.500L37 9l5.500 1.300c1.600.4 2.500 1.400 2.500 3V17c0 .8-.5 1.300-1.300 1.300H41a5 5 0 0 0-9.800 0H17.300a5 5 0 0 0-9.800 0H4.300C3.500 18.300 3 17.800 3 17zM15.500 9H23V6h-2.300c-.8 0-1.500.2-2.100.7zM25 9h8.500l-2.700-2.300c-.6-.5-1.300-.7-2.100-.7H25z"/><circle cx="12.400" cy="18.800" r="3.200"/><circle cx="36.100" cy="18.800" r="3.200"/></svg></button>
-    <button type="button" data-k="1" aria-label="트럭·버스"><svg viewBox="0 0 48 24"><path d="M3 2.5h25V17H19a4.600 4.600 0 0 0-9 0H3zM30 6.500h7.500L44 12v5h-2a4.600 4.600 0 0 0-9 0h-3zm3 2.3V12h7l-3.700-3.200z"/><circle cx="14.500" cy="18.500" r="3.200"/><circle cx="37.500" cy="18.500" r="3.200"/></svg></button>
-  </div>
-  <button id="legendBtn" type="button">기호표</button>
+  <button id="kind" type="button" role="switch" aria-checked="false" aria-label="트럭·버스 보기"><i></i>
+    <span><svg viewBox="0 0 48 24"><path d="M3 17v-4c0-1.5 1-2.3 2.5-2.600L12 9l5-4.200C18 4 19.200 3.700 20.500 3.700h8c1.600 0 3 .5 4.200 1.500L37 9l5.500 1.300c1.600.4 2.500 1.400 2.500 3V17c0 .8-.5 1.300-1.300 1.300H41a5 5 0 0 0-9.800 0H17.300a5 5 0 0 0-9.800 0H4.300C3.500 18.300 3 17.800 3 17zM15.500 9H23V6h-2.300c-.8 0-1.500.2-2.100.7zM25 9h8.500l-2.700-2.300c-.6-.5-1.300-.7-2.100-.7H25z"/><circle cx="12.400" cy="18.800" r="3.200"/><circle cx="36.100" cy="18.800" r="3.200"/></svg>일반차</span>
+    <span><svg viewBox="0 0 48 24"><path d="M3 2.5h25V17H19a4.600 4.600 0 0 0-9 0H3zM30 6.500h7.500L44 12v5h-2a4.600 4.600 0 0 0-9 0h-3zm3 2.3V12h7l-3.700-3.200z"/><circle cx="14.500" cy="18.500" r="3.200"/><circle cx="37.500" cy="18.500" r="3.200"/></svg>트럭·버스</span></button>
 </div></header>
 <main id="list" class="wrap"><div id="out" aria-live="polite"><p class="wait">차량 목록을 불러오는 중입니다…</p></div></main>
 <footer class="wrap" id="foot"></footer>
 <section id="view" hidden></section>
+<nav id="dock" aria-label="화면 이동"><div>
+  <button type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>뒤로</button>
+  <button type="button" id="dHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7V19.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>홈</button>
+  <button type="button" id="dFind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>검색</button>
+  <button type="button" id="dLegend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12zM12 8.5v4M12 15.3v.1"/></svg>기호표</button>
+  <button type="button" id="dTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14M12 20V9M7 13.5l5-5 5 5"/></svg>맨 위</button>
+</div></nav>
 <dialog id="legend" aria-label="그림기호표"></dialog>
 <dialog id="ask" aria-labelledby="askT"></dialog>
 <noscript><p class="wrap">이 도구를 쓰려면 자바스크립트를 켜야 합니다.</p></noscript>

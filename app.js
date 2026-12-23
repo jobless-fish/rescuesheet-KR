@@ -1,4 +1,4 @@
-import { prepare, search } from './lib/search.js';
+import { prepare, search, byKind } from './lib/search.js';
 import { icon, diamond, PT, LEGEND } from './lib/icons.js';
 
 const $ = i => document.getElementById(i);
@@ -8,7 +8,7 @@ const framed = window.top !== window.self; // 다른 페이지 안에 끼워진 
 const LANG = { EN: '영어', DE: '독일어', FR: '프랑스어', ES: '스페인어', KO: '한국어' };
 const lang = l => LANG[l] ?? '기타 언어';
 const st = { q: '', pt: '', brand: -1, big: false, max: 40 };
-let D, IX, scrollY0 = 0, inApp = false;
+let D, IX;
 
 export const legendHtml = () => '<div class="lg">' + LEGEND.map(([t, l]) => `<h2>${t}</h2><ul>` + l.map(([i, n, d]) => `<li>${icon(i)}<span><b>${n}</b>${d ? `<small>${d}</small>` : ''}</span></li>`).join('') + '</ul>').join('')
   + '<p class="tip">ISO 17840 기호를 단순화해 그렸습니다. 2015년 전후의 옛 시트는 모양과 색이 조금 다를 수 있습니다.</p></div>';
@@ -68,26 +68,39 @@ function brandPage(r) {
 }
 const none = r => r.none.length ? `<div class="none"><b>자료를 찾지 못한 차종</b><ul>${r.none.map(({ c: [b, n] }) => `<li>${esc(b)} ${esc(n)}</li>`).join('')}</ul><p>비슷한 이름의 다른 차종 시트로 대신하지 마세요. 배터리·에어백 위치가 다릅니다.</p></div>` : '';
 
+const KIND = big => big ? '트럭·버스' : '일반차';
+const otherKind = r => r.swapped ? `<p class="other">${KIND(st.big)} 자료가 없어 ${KIND(!st.big)} 자료를 보여 드립니다.</p>` : r.other ? `<button type="button" class="other">${KIND(!st.big)} 자료도 ${r.other}건 있습니다<b>보기</b></button>` : '';
+
 function render() {
-  const typed = st.q.trim(), out = $('out'), r = search(IX, typed ? { q: st.q, pt: st.pt } : { brand: st.brand, pt: st.pt, big: st.brand >= 0 ? null : st.big || null });
+  const typed = st.q.trim(), out = $('out'), all = search(IX, typed ? { q: st.q, pt: st.pt } : { brand: st.brand, pt: st.pt, big: st.brand >= 0 ? null : st.big || null }), r = byKind(all, st.big), chipX = out.querySelector('.chips')?.scrollLeft || 0;
   document.body.classList.toggle('sub', !typed && st.brand >= 0);
   const chips = `<div class="chips" role="group" aria-label="동력원">${[['', '전체'], ['E', '전기'], ['H', '하이브리드'], ['F', '수소'], ['G', '휘발유·경유'], ['L', 'LPG·CNG']].map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="${st.pt === k}">${n}</button>`).join('')}</div>`;
   if (!typed && st.brand >= 0) {
-    out.innerHTML = `<div class="title"><a href="#home" aria-label="브랜드 목록으로"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></a><h1>${esc(bname(st.brand))}</h1><button type="button" id="keep"${framed || !('caches' in window) ? ' hidden' : ''}>기기에 저장</button></div>${chips}<p id="keepMsg" role="status" hidden></p>${brandPage(r)}`;
-    $('keep').onclick = () => keep(r);
+    out.innerHTML = `<div class="stick"><div class="title"><button type="button" id="tback" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h1>${esc(bname(st.brand))}</h1><button type="button" id="keep"${framed ? ' hidden' : ''}>기기에 저장</button></div>${chips}<p id="keepMsg" role="status" hidden></p></div>${otherKind(r)}${brandPage(r)}`;
+    $('tback').onclick = up; $('keep').onclick = () => keep(all);
   } else if (!typed && !st.pt) out.innerHTML = home();
   else {
     const g = ready(r.guides.slice(0, st.max).map(x => guideItem(x.c))), c = r.cars.slice(0, st.max).map(x => carItem(x.c)), rest = r.cars.length + r.guides.length - g.length - c.length;
-    out.innerHTML = chips + (g.length ? `<h2>국내 구조 시트 <small>공식 자료 ${r.guides.length}대</small></h2><div class="rows">${g.map(row).join('')}</div>` : '') + none(r)
+    out.innerHTML = chips + otherKind(r) + (g.length ? `<h2>국내 구조 시트 <small>공식 자료 ${r.guides.length}대</small></h2><div class="rows">${g.map(row).join('')}</div>` : '') + none(r)
       + (c.length ? `<h2>유럽 구조 시트 <small>${r.cars.length}종 · 유럽 사양 기준</small></h2><div class="rows">${c.map(row).join('')}</div>` : '')
       + (!g.length && !c.length && !r.none.length ? '<p class="empty"><b>찾는 차가 없습니다.</b><br>이름을 줄여 보거나(예: 싼타페), 초성(ㅅㅌㅍ)이나 영문(santa fe)으로 찾아보세요.</p>' : '')
       + (rest > 0 ? `<button type="button" id="more">${rest}건 더 보기</button>` : '');
     if ($('more')) $('more').onclick = () => { st.max += 80; render(); };
   }
+  const c = out.querySelector('.chips'); if (c) c.scrollLeft = chipX;
 }
 
 // 브랜드의 시트를 미리 받아 두면 통신이 없는 곳에서도 열린다.
+// 앱 화면까지 기기에 저장되는 브라우저인지 확인한다. 다른 앱 안에서 열린 브라우저는 시트를 받아도 통신이 끊기면 앱 자체가 열리지 않는다.
+async function offlineReady() {
+  if (!('caches' in window) || !('serviceWorker' in navigator)) return 'no';
+  try { const r = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(r, 10000))]); if (r?.active && await caches.match('data/index.json')) return 'yes'; return await navigator.serviceWorker.getRegistration() ? 'wait' : 'no'; } catch { return 'no'; }
+}
 async function keep(r) {
+  const say = $('keepMsg'); $('keep').disabled = true; say.hidden = false; say.textContent = '저장할 수 있는지 확인하는 중입니다…';
+  const can = await offlineReady(); if (!say.isConnected) return; $('keep').disabled = false;
+  if (can === 'wait') { say.textContent = '앱을 기기에 담는 중입니다. 잠시 뒤 다시 눌러 주세요.'; return; }
+  if (can === 'no') { say.innerHTML = '<b>이 화면에서는 저장할 수 없습니다.</b> 통신이 끊기면 열리지 않습니다. Safari나 Chrome에서 이 주소를 열어 저장해 주세요.'; return; }
   const { files } = await import('./lib/viewer.js'), U = new Set(); let kb = 0; const seen = new Set();
   for (const x of [...r.guides.map(x => guideItem(x.c)), ...r.cars.map(x => carItem(x.c))]) for (const { d, h } of x.docs) { if (!h.startsWith('guide-') && h.includes('-g')) continue; const s = spec(h); if (!s || !s.id || seen.has(s.id)) continue; seen.add(s.id); kb += s.kb; files(s).forEach(u => U.add(u)); if (x.pic) U.add(`img/car/${x.pic}.webp`); }
   const m = $('keepMsg'), b = $('keep'), mb = Math.round(kb / 1000); m.hidden = false;
@@ -95,7 +108,7 @@ async function keep(r) {
   $('keepGo').onclick = async () => {
     b.disabled = true; const c = await caches.open('sheets-v2'), L = [...U]; let i = 0, ok = 0, bad = 0; navigator.storage?.persist?.().catch(() => {});
     await Promise.all(Array.from({ length: 6 }, async () => { while (i < L.length) { const u = L[i++]; try { if (!await c.match(u)) { const q = await fetch(u); if (!q.ok) throw 0; await c.put(u, q); } ok++; } catch { bad++; } if ((ok + bad) % 10 === 0) m.textContent = `저장 중 ${Math.round((ok + bad) / L.length * 100)}%`; } }));
-    m.textContent = bad ? `${bad}개 파일을 저장하지 못했습니다. 저장 공간과 통신을 확인하고 다시 눌러 주세요.` : `저장했습니다. ${bname(st.brand)} 시트 ${seen.size}건은 통신이 끊겨도 열립니다.`; b.disabled = false;
+    m.textContent = bad ? `${bad}개 파일을 저장하지 못했습니다. 저장 공간과 통신을 확인하고 다시 눌러 주세요.` : `저장했습니다. ${bname(st.brand)} 시트 ${seen.size}건은 통신이 끊겨도 열립니다.`; b.disabled = false; if (!bad) setTimeout(() => { m.hidden = true; }, 8000);
   };
 }
 
@@ -112,42 +125,80 @@ function spec(h) {
   }
   return null;
 }
+
+// 지나온 화면마다 스크롤 위치와 검색어를 기억한다. 몇 번째 화면인지는 history.state.i에 적어 두어, 기기의 뒤로 가기로 움직여도 맞는다.
+const trail = []; let cur = 0, swap = false;
+const hash = () => location.hash.slice(1), isDoc = h => /^(sheet|guide)-/.test(h);
+history.scrollRestoration = 'manual';
+function go(h, replace) { if (h === hash()) return; if (replace) { swap = true; location.replace('#' + h); } else location.hash = h; }
+function track(h) {
+  const i = history.state?.i;
+  if (i === undefined) { if (trail.length && !swap) cur++; trail.length = cur; trail[cur] = { h, y: 0 }; history.replaceState({ i: cur }, ''); }
+  else { cur = i; if (trail[cur]?.h !== h) trail[cur] = { h, y: 0 }; }
+  swap = false;
+}
+// 바로 전 메뉴로 간다. 링크로 시트를 바로 연 경우처럼 전 메뉴가 없으면 그 차의 브랜드 목록으로 간다.
+function up() {
+  const { h } = trail[cur], prev = trail[cur - 1];
+  if (prev && !isDoc(prev.h) && !framed) return history.back();
+  const b = isDoc(h) ? spec(h)?.x.b : -1; go(b >= 0 ? `brand-${b}` : 'home', true);
+}
+function dock() {
+  const h = hash(), home = !isDoc(h) && st.brand < 0 && !st.q.trim();
+  $('dBack').disabled = home; $('dHome').toggleAttribute('aria-current', home); $('dTop').disabled = scrollY < 200;
+}
 async function route(e) {
-  if (e) inApp = true;
-  const h = location.hash.slice(1), s = spec(h);
+  if (e && trail[cur]) trail[cur].y = scrollY;
+  const h = hash(), s = spec(h); track(h); const me = trail[cur];
   if (s) {
-    if ($('view').hidden) scrollY0 = scrollY;
     for (const e of [$('top'), $('list'), $('foot')]) e.hidden = true;
-    $('view').hidden = false; scrollTo(0, 0);
-    const { x } = s, { show } = await import('./lib/viewer.js');
-    return show($('view'), { ...s, title: itemName(x), sub: [x.yr, x.ko ? x.en : x.body, PT[x.pt]].filter(Boolean).join(' · '), framed, store, openLegend, legendHtml,
-      head: `<span class="ph">${photo(x.pic, x.b)}</span>${logo(x.b)}`, badge: diamond(x.pt), docs: x.docs,
-      back: () => { if (inApp && !framed) history.back(); else location.hash = st.brand >= 0 ? `brand-${st.brand}` : 'list'; },
+    $('view').hidden = false; scrollTo(0, 0); dock();
+    const { x } = s, { show } = await import('./lib/viewer.js'); if (trail[cur] !== me) return;
+    return show($('view'), { ...s, title: itemName(x), sub: [x.yr, x.ko ? x.en : x.body, PT[x.pt]].filter(Boolean).join(' · '), framed, store, legendHtml,
+      head: `<span class="ph">${photo(x.pic, x.b)}</span>${logo(x.b)}`, badge: diamond(x.pt), docs: x.docs, back: up,
       done: () => store.set('recent', [{ h, t: itemName(x), s: [x.yr, s.lang ? lang(s.lang) : '', PT[x.pt]].filter(Boolean).join(' · '), pic: x.pic, b: x.b, pt: x.pt, big: st.big ? 1 : 0 }, ...store.get('recent', []).filter(r => r.h !== h)].slice(0, 12)) });
   }
-  const was = !$('view').hidden;
-  if (was) (await import('./lib/viewer.js')).close();
+  if (!$('view').hidden) { (await import('./lib/viewer.js')).close(); if (trail[cur] !== me) return; }
   for (const e of [$('top'), $('list'), $('foot')]) e.hidden = false;
   $('view').hidden = true; $('view').innerHTML = '';
-  const b = /^brand-(\d+)$/.exec(h), nb = b && D.brands[+b[1]] ? +b[1] : -1;
-  if (h === 'home' && !was) { st.q = $('q').value = ''; st.pt = ''; }
-  const moved = nb !== st.brand; if (moved) { st.brand = nb; st.max = 40; st.pt = ''; if (nb >= 0) st.q = $('q').value = ''; }
-  render(); scrollTo(0, was || !moved ? scrollY0 : nb >= 0 ? (homeY = scrollY, 0) : homeY);
+  const typed = h === 'search', b = /^brand-(\d+)$/.exec(h), nb = typed ? st.brand : b && D.brands[+b[1]] ? +b[1] : -1;
+  if (!typed && (nb < 0 || nb !== st.brand)) { st.pt = ''; st.max = 40; }
+  st.brand = nb; st.q = $('q').value = typed ? me.q || '' : '';
+  render(); scrollTo(0, me.y); dock();
 }
-let homeY = 0;
-const kind = () => { for (const b of $('kind').children) b.setAttribute('aria-pressed', !!b.dataset.k === st.big); };
+// 검색을 시작하면 화면 하나로 쳐서, 뒤로 가면 검색하기 전 화면이 나온다.
+function typing() {
+  st.q = $('q').value; st.max = 40;
+  if (st.q.trim() && hash() !== 'search') { trail[cur].y = scrollY; trail.length = ++cur; trail[cur] = { h: 'search', y: 0 }; history.pushState({ i: cur }, '', '#search'); }
+  if (hash() === 'search') trail[cur].q = st.q;
+  render(); scrollTo(0, 0); dock();
+}
+function setKind(big) {
+  if (big === st.big) return; st.big = big; $('kind').setAttribute('aria-checked', big); st.max = 40;
+  if (!D) return; render(); scrollTo(0, 0); dock();
+}
 
 async function boot() {
   const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status);
-  D = await r.json(); IX = prepare(D); kind();
+  D = await r.json(); IX = prepare(D);
   $('foot').innerHTML = `<p>자료 기준일 ${esc(D.date)} · 유럽 구조 시트 ${D.cars.length.toLocaleString()}종, 국내 구조 시트·매뉴얼 ${D.guides.length}대</p><p>자료 제공: Euro NCAP Euro RESCUE, 자동차리콜센터(한국교통안전공단) 「소방대원 안전구조 매뉴얼」. 시트의 원저작자는 각 차량 제조사입니다. 이 도구는 위 기관·제조사와 관계없는 비상업 비공식 도구입니다.</p><p>자료 요청·정정: 자동차안전연구원 031-369-0282, firerecall@kotsa.or.kr</p>`;
-  let t; $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { st.q = $('q').value; st.max = 40; render(); if (scrollY > 200) scrollTo(0, 0); }, 60); });
-  $('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); st.q = $('q').value; render(); $('q').blur(); });
-  $('out').addEventListener('click', e => { const b = e.target.closest('.chips button'); if (b) { st.pt = b.dataset.k; st.max = 40; render(); } });
-  $('kind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.big = !!b.dataset.k; kind(); st.q = $('q').value = ''; if (location.hash.startsWith('#brand')) location.hash = 'home'; else { render(); scrollTo(0, 0); } });
-  $('legendBtn').onclick = openLegend;
+  let t; $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(typing, 60); });
+  $('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); typing(); $('q').blur(); });
+  $('out').addEventListener('click', e => { const b = e.target.closest('.chips button'); if (b) { st.pt = b.dataset.k; st.max = 40; render(); scrollTo(0, Math.min(scrollY, st.q.trim() ? 0 : $('list').offsetTop)); } else if (e.target.closest('button.other')) setKind(!st.big); });
+  // 누르면 반대쪽으로, 밀면 민 쪽으로 넘어간다.
+  let x0 = null, slid = false; const K = $('kind');
+  K.addEventListener('pointerdown', e => { x0 = e.clientX; slid = false; });
+  K.addEventListener('pointerup', e => { const d = e.clientX - x0; if (x0 !== null && Math.abs(d) > 14) { slid = true; setKind(d > 0); } x0 = null; });
+  K.addEventListener('click', () => { if (slid) slid = false; else setKind(!st.big); });
+  // 시트 안에서 구조 시트와 대응 가이드를 오가는 것은 같은 화면으로 친다. 뒤로 가면 바로 목록이 나온다.
+  $('view').addEventListener('click', e => { const a = e.target.closest('.docs a'); if (a) { e.preventDefault(); go(a.hash.slice(1), true); } });
+  $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dTop').onclick = () => scrollTo(0, 0);
+  $('dHome').onclick = () => { if ($('dHome').hasAttribute('aria-current')) scrollTo(0, 0); else go('home'); };
+  // 자판은 누른 바로 그 순간에만 띄울 수 있어(아이폰) 화면을 바꾸기 전에 검색창부터 잡는다.
+  $('dFind').onclick = () => { const doc = isDoc(hash()); $('top').hidden = false; $('q').focus({ preventScroll: true }); $('q').select(); if (doc) go('home'); else scrollTo(0, 0); };
+  addEventListener('scroll', () => { $('dTop').disabled = scrollY < 200; }, { passive: true });
   addEventListener('hashchange', route);
-  st.q = $('q').value; await route();
+  await route();
   if (!store.get('ack', 0)) { const d = $('ask');
     d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM12 7.5v4.5M12 15v.1"/></svg><h2 id="askT">사용 전 확인</h2><p>구조 시트의 원저작자는 차량 제조사입니다. 유럽 시트는 유럽 판매 사양 기준이라 국내 차량과 배터리·에어백 위치가 다를 수 있습니다. 현장 지휘관의 판단과 소방청 표준작전절차가 우선합니다.</p><button type="button" id="ack">확인했습니다</button>';
     $('ack').onclick = () => { store.set('ack', 1); d.close(); }; d.showModal(); }
