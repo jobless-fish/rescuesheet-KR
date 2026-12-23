@@ -18,6 +18,8 @@ console.warn = () => {}; const log = console.log; console.log = () => {};
 const pdf = await import('../vendor/pdf.min.mjs'); console.log = log;
 pdf.GlobalWorkerOptions.workerSrc = at('vendor/pdf.worker.min.mjs').href;
 const out = {}, stat = { 보류: 0, 시트: 0, 바로가기: 0, 전체: 0 };
+// 본문 글자로 언어를 가린다. 제목에 적힌 언어가 틀리거나 없는 자료가 있다.
+const tongue = t => { const k = (t.match(/[가-힣]/g) || []).length, e = (t.match(/[a-z]/g) || []).length; return k + e < 400 ? '' : k > e * .4 ? 'KO' : 'EN'; };
 const foot = s => /(idno|versionno|versiondate)/.test(s) || /page\d(of|\/)?\d/.test(s);
 for (const [f, r] of Object.entries(JSON.parse(fs.readFileSync(kr))).sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }))) {
   const m = /^([A-Za-z]\d+)_\d+\.pdf$/.exec(f); if (!r.id || !m) { console.log('건너뜀', f, r.error || ''); continue; }
@@ -37,7 +39,7 @@ for (const [f, r] of Object.entries(JSON.parse(fs.readFileSync(kr))).sort((a, b)
   const J = new Map(), pages = T.map(L => new Set(L.flatMap(([k, n]) => n < 60 ? SECTIONS_KO.flatMap(([, , re], s) => s && re.test(k) ? [s] : []) : [])));
   pages.forEach((S, i) => { if (i + 1 > end && S.size < (i < 3 ? 2 : 4) && !/목차|차례|^contents$|^index$|·····/m.test(raw[i])) for (const s of S) if (!J.has(s)) J.set(s, i + 1); });
   const jumps = [...J].sort((a, b) => a[0] - b[0]);
-  (out[m[1]] ??= []).push([r.id, r.n, Math.round(r.size / 1000), ratio(r.r[0]), end ? start : 0, end, jumps]);
+  (out[m[1]] ??= []).push([r.id, r.n, Math.round(r.size / 1000), ratio(r.r[0]), end ? start : 0, end, jumps, tongue(raw.join(''))]);
   stat.전체++; if (end) stat.시트++; if (jumps.length > 1) stat.바로가기++;
 }
 save('sources/manuals.json', out); console.log('국내 매뉴얼', Object.keys(out).length, stat);

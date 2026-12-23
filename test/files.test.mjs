@@ -13,3 +13,4 @@ test('국내 매뉴얼: 쪽 이미지가 모두 있고 시작 쪽이 범위 안�
 test('보류한 국내 자료는 목록에 파일이 없다', () => { for (const g of D.guides) for (const i of g[6]) if (hold.includes(i[4])) assert.equal(i[5].length, 0, i[4]); });
 test('로고와 차 사진이 모두 있다', () => { for (const b of D.brands) { assert.ok(b[3], b[0]); fs.accessSync(at('img/logo/' + b[3])); } for (const h of [...D.cars.map(c => c[15]), ...D.guides.map(g => g[7])]) if (h) fs.accessSync(at(`img/car/${h}.webp`)); });
 test('같은 자리에 어두운 화면용 로고도 있다', () => { for (const b of D.brands) fs.accessSync(at('img/logo/' + b[3].replace('.', '-d.'))); });
+test('국내 자료의 언어 표시: 영문 자료를 한국어로 적지 않는다', () => { for (const g of D.guides) for (const i of g[6]) if (i[5].length) { assert.ok(['KO', 'EN'].includes(i[3]), i[4]); if (/영문|_EN\b/.test(i[1])) assert.equal(i[3], 'EN', i[1]); if (/국문|한글/.test(i[1])) assert.equal(i[3], 'KO', i[1]); } });

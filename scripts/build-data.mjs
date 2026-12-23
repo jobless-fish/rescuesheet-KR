@@ -93,7 +93,7 @@ const shot = ([b, name, code, pt, years]) => {
   const n = s => s.replace(/\s|하이브리드|전기차|일렉트릭/g, '').toLowerCase(), same = T.filter(v => v[8] === pt && n(v[3] || v[2]) === n(name));
   return code && hit(v => v[3].includes(`(${code})`)) || c1 && hit(v => v[3].includes(`(${c1})`)) || same.filter(v => y ? Math.abs(v[4] - y) < 2 : same.every(w => w[4] === v[4]))[0]?.[15] || '';
 };
-for (const g of guides) { g.push(shot(g)); for (const it of g[6]) it[5] = manuals[it[4]] || []; }
+for (const g of guides) { g.push(shot(g)); for (const it of g[6]) { it[5] = manuals[it[4]] || []; it[3] = /국문|한글|번역/.test(it[1]) ? 'KO' : it[5][0]?.[7] || it[3] || 'KO'; for (const f of it[5]) f.splice(7); } g[6].sort((a, b) => !a[5].length - !b[5].length || (a[3] !== 'KO') - (b[3] !== 'KO')); }
 if (miss.size) console.warn(`사본이 없는 문서 ${miss.size}건`);
 const out = { date: process.env.DATA_DATE || new Date().toLocaleDateString('sv', { timeZone: 'Asia/Seoul' }), base,
   brands: brands.map(b => { const f = b.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-'); return [b, ...(brandKo.get(b) ?? [b, '']), ['svg', 'webp'].map(e => `${f}.${e}`).find(x => logos.has(x)) || '']; }), cars: V, guides, none };

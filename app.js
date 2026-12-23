@@ -39,9 +39,9 @@ const guideItem = g => ({ ko: 1, b: brandOf(g), bn: g[0], pic: g[7], pt: g[3], n
 const ready = L => [...L].sort((a, b) => !a.docs.length - !b.docs.length);
 const itemName = x => `${x.bn || bname(x.b)} ${x.name}`;
 
-const card = x => { const d = x.docs[0], inner = `<span class="ph">${photo(x.pic, x.b)}${diamond(x.pt)}</span><b>${esc(x.name)}</b><small>${esc([x.yr, x.ko ? x.en : x.body].filter(Boolean).join(' · '))}</small>${x.ko && d ? '<em>한국어 시트</em>' : ''}${x.note ? `<i>${esc(x.note)}</i>` : ''}`;
+const card = x => { const d = x.docs[0], inner = `<span class="ph">${photo(x.pic, x.b)}${diamond(x.pt)}</span><b>${esc(x.name)}</b><small>${esc([x.yr, x.ko ? x.en : x.body].filter(Boolean).join(' · '))}</small>${x.ko && d ? (d.it[3] === 'KO' ? '<em>한국어 시트</em>' : `<small>${d.it[3] ? lang(d.it[3]) + ' ' : ''}원문</small>`) : ''}${x.note ? `<i>${esc(x.note)}</i>` : ''}`;
   return d ? `<a class="card" href="#${d.h}">${inner}</a>` : `<div class="card off">${inner}<i>파일 준비 중</i></div>`; };
-const row = x => { const d = x.docs[0], inner = `<span class="ph">${photo(x.pic, x.b)}</span><span class="tx"><b>${esc(itemName(x))}</b><small>${esc([x.yr, x.body, x.en].filter(Boolean).join(' · '))}</small><small class="p">${PT[x.pt]}${x.note ? ` · <i>${esc(x.note)}</i>` : ''}${d ? ` · ${x.ko ? '<em>한국어</em>' : lang(d.d[0])}` : ' · <i>파일 준비 중</i>'}</small></span>${diamond(x.pt)}`;
+const row = x => { const d = x.docs[0], inner = `<span class="ph">${photo(x.pic, x.b)}</span><span class="tx"><b>${esc(itemName(x))}</b><small>${esc([x.yr, x.body, x.en].filter(Boolean).join(' · '))}</small><small class="p">${PT[x.pt]}${x.note ? ` · <i>${esc(x.note)}</i>` : ''}${d ? ` · ${x.ko ? (d.it[3] === 'KO' ? '<em>한국어</em>' : `${d.it[3] ? lang(d.it[3]) + ' ' : ''}원문`) : lang(d.d[0])}` : ' · <i>파일 준비 중</i>'}</small></span>${diamond(x.pt)}`;
   return d ? `<a class="row" href="#${d.h}">${inner}</a>` : `<div class="row off">${inner}</div>`; };
 
 const KR = ['Hyundai', 'Kia', 'Genesis', 'SsangYong', 'Renault', 'Chevrolet'];
@@ -55,14 +55,14 @@ function home() {
   const pick = K => K.map(k => all.find(b => b.en === k)).filter(Boolean), rest = all.filter(b => !KR.includes(b.en) && !IM.includes(b.en)).sort((a, b) => bname(a.i).localeCompare(bname(b.i), 'ko'));
   const recent = store.get('recent', []).filter(r => r.h && !r.big === !st.big).slice(0, 4);
   const late = recent.length ? `<h2>최근 본 시트</h2><div class="rows">${recent.map(r => `<a class="row" href="#${esc(r.h)}"><span class="ph">${photo(r.pic, r.b)}</span><span class="tx"><b>${esc(r.t)}</b><small>${esc(r.s)}</small></span>${diamond(r.pt)}</a>`).join('')}</div>` : '';
-  if (st.big) { const g = ready(search(IX, { big: true }).guides.map(r => guideItem(r.c))); return late + `<h2>트럭·버스 <small>한국어 구조 시트</small></h2><div class="rows">${g.map(row).join('')}</div>` + grid('유럽 구조 시트', [...pick(KR), ...pick(IM), ...rest]); }
+  if (st.big) { const g = ready(search(IX, { big: true }).guides.map(r => guideItem(r.c))); return late + `<h2>트럭·버스 <small>국내 공식 자료</small></h2><div class="rows">${g.map(row).join('')}</div>` + grid('유럽 구조 시트', [...pick(KR), ...pick(IM), ...rest]); }
   return late + grid('국산', pick(KR)) + grid('수입', pick(IM)) + grid('그 밖의 브랜드', rest);
 }
 function brandPage(r) {
   const G = ready(r.guides.map(x => guideItem(x.c))), M = new Map();
   for (const x of r.cars) { const k = x.c[14]; if (!M.has(k)) M.set(k, []); M.get(k).push(carItem(x.c)); }
   const first = L => Math.max(...L.map(x => +x.yr.slice(0, 4) || 0));
-  return (G.length ? `<h2>한국어 구조 시트 <small>국내 공식 자료 ${G.length}대</small></h2><div class="cards">${G.map(card).join('')}</div>` : '') + none(r)
+  return (G.length ? `<h2>국내 구조 시트 <small>공식 자료 ${G.length}대</small></h2><div class="cards">${G.map(card).join('')}</div>` : '') + none(r)
     + [...M].sort((a, b) => a[0].localeCompare(b[0], 'ko', { numeric: true }) || first(b[1]) - first(a[1])).map(([k, L]) => `<h2>${esc(k)}</h2><div class="cards">${L.map(card).join('')}</div>`).join('')
     + (M.size ? '<p class="src">차종별 시트는 유럽 판매 사양 기준입니다.</p>' : '');
 }
@@ -78,7 +78,7 @@ function render() {
   } else if (!typed && !st.pt) out.innerHTML = home();
   else {
     const g = ready(r.guides.slice(0, st.max).map(x => guideItem(x.c))), c = r.cars.slice(0, st.max).map(x => carItem(x.c)), rest = r.cars.length + r.guides.length - g.length - c.length;
-    out.innerHTML = chips + (g.length ? `<h2>한국어 구조 시트 <small>국내 공식 자료 ${r.guides.length}대</small></h2><div class="rows">${g.map(row).join('')}</div>` : '') + none(r)
+    out.innerHTML = chips + (g.length ? `<h2>국내 구조 시트 <small>공식 자료 ${r.guides.length}대</small></h2><div class="rows">${g.map(row).join('')}</div>` : '') + none(r)
       + (c.length ? `<h2>유럽 구조 시트 <small>${r.cars.length}종 · 유럽 사양 기준</small></h2><div class="rows">${c.map(row).join('')}</div>` : '')
       + (!g.length && !c.length && !r.none.length ? '<p class="empty"><b>찾는 차가 없습니다.</b><br>이름을 줄여 보거나(예: 싼타페), 초성(ㅅㅌㅍ)이나 영문(santa fe)으로 찾아보세요.</p>' : '')
       + (rest > 0 ? `<button type="button" id="more">${rest}건 더 보기</button>` : '');
@@ -108,7 +108,7 @@ function spec(h) {
   }
   if (k) {
     const g = D.guides.find(g => g[6].some(i => i[4] === k[1])), it = g?.[6].find(i => i[4] === k[1]), f = it?.[5][+k[2]]; if (!f) return null;
-    return { h, x: guideItem(g), lang: it[3] || 'KO', date: it[2].slice(0, 7).replace('-', '.'), from: it[0] === 'K' ? '자동차리콜센터' : '한국소방산업기술원', id: f[0], n: f[1], kb: f[2], ratio: f[3], start: f[4] ? f[4] : 1, end: f[5] || 0, jumps: f[6] || [] };
+    return { h, x: guideItem(g), lang: it[3], date: it[2].slice(0, 7).replace('-', '.'), from: it[0] === 'K' ? '자동차리콜센터' : '한국소방산업기술원', id: f[0], n: f[1], kb: f[2], ratio: f[3], start: f[4] ? f[4] : 1, end: f[5] || 0, jumps: f[6] || [] };
   }
   return null;
 }
@@ -123,7 +123,7 @@ async function route(e) {
     return show($('view'), { ...s, title: itemName(x), sub: [x.yr, x.ko ? x.en : x.body, PT[x.pt]].filter(Boolean).join(' · '), framed, store, openLegend, legendHtml,
       head: `<span class="ph">${photo(x.pic, x.b)}</span>${logo(x.b)}`, badge: diamond(x.pt), docs: x.docs,
       back: () => { if (inApp && !framed) history.back(); else location.hash = st.brand >= 0 ? `brand-${st.brand}` : 'list'; },
-      done: () => store.set('recent', [{ h, t: itemName(x), s: [x.yr, x.ko ? '한국어' : lang(s.lang), PT[x.pt]].filter(Boolean).join(' · '), pic: x.pic, b: x.b, pt: x.pt, big: st.big ? 1 : 0 }, ...store.get('recent', []).filter(r => r.h !== h)].slice(0, 12)) });
+      done: () => store.set('recent', [{ h, t: itemName(x), s: [x.yr, s.lang ? lang(s.lang) : '', PT[x.pt]].filter(Boolean).join(' · '), pic: x.pic, b: x.b, pt: x.pt, big: st.big ? 1 : 0 }, ...store.get('recent', []).filter(r => r.h !== h)].slice(0, 12)) });
   }
   const was = !$('view').hidden;
   if (was) (await import('./lib/viewer.js')).close();
@@ -140,7 +140,7 @@ const kind = () => { for (const b of $('kind').children) b.setAttribute('aria-pr
 async function boot() {
   const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status);
   D = await r.json(); IX = prepare(D); kind();
-  $('foot').innerHTML = `<p>자료 기준일 ${esc(D.date)} · 유럽 구조 시트 ${D.cars.length.toLocaleString()}종, 한국어 구조 시트·매뉴얼 ${D.guides.length}대</p><p>자료 제공: Euro NCAP Euro RESCUE, 자동차리콜센터(한국교통안전공단) 「소방대원 안전구조 매뉴얼」. 시트의 원저작자는 각 차량 제조사입니다. 이 도구는 위 기관·제조사와 관계없는 비상업 비공식 도구입니다.</p><p>자료 요청·정정: 자동차안전연구원 031-369-0282, firerecall@kotsa.or.kr</p>`;
+  $('foot').innerHTML = `<p>자료 기준일 ${esc(D.date)} · 유럽 구조 시트 ${D.cars.length.toLocaleString()}종, 국내 구조 시트·매뉴얼 ${D.guides.length}대</p><p>자료 제공: Euro NCAP Euro RESCUE, 자동차리콜센터(한국교통안전공단) 「소방대원 안전구조 매뉴얼」. 시트의 원저작자는 각 차량 제조사입니다. 이 도구는 위 기관·제조사와 관계없는 비상업 비공식 도구입니다.</p><p>자료 요청·정정: 자동차안전연구원 031-369-0282, firerecall@kotsa.or.kr</p>`;
   let t; $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { st.q = $('q').value; st.max = 40; render(); if (scrollY > 200) scrollTo(0, 0); }, 60); });
   $('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); st.q = $('q').value; render(); $('q').blur(); });
   $('out').addEventListener('click', e => { const b = e.target.closest('.chips button'); if (b) { st.pt = b.dataset.k; st.max = 40; render(); } });
