@@ -219,8 +219,10 @@ async function route(e) {
   if (!typed && (nb < 0 || nb !== st.brand)) { st.pt = ''; st.max = 40; }
   if (!typed) st.fav = h === 'fav';
   st.brand = nb; st.q = $('q').value = typed ? me.q || '' : '';
-  render(); scrollTo(0, me.y); dock();
+  render(); scrollTo(0, me.y); dock(); settle();
 }
+let newer = false;
+function settle() { if (newer && D && !saving && !st.big && ['', 'home'].includes(hash()) && !$('q').value && scrollY < 40 && !document.querySelector('dialog[open]')) { newer = false; location.reload(); } }
 // 검색을 시작하면 화면 하나로 쳐서, 뒤로 가면 검색하기 전 화면이 나온다.
 function typing() {
   st.q = $('q').value; st.max = 40;
@@ -277,4 +279,12 @@ async function boot() {
     $('ack').onclick = () => { store.set('ack', 1); d.close(); }; d.showModal(); }
 }
 boot().catch(e => { $('out').innerHTML = '<p class="empty"><b>차량 목록을 불러오지 못했습니다.</b><br>통신 상태를 확인하고 새로 고침해 주세요.</p>'; console.error(e); });
-if (!framed && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// 새 버전을 받으면 앱이 스스로 바뀐다. 홈 화면의 앱은 닫지 않고 되돌아오는 일이 많아서, 그냥 두면 옛 버전이 며칠씩 남는다.
+// 보던 시트, 적던 검색어와 의견이 사라지지 않도록 첫 화면 맨 위에 가만히 있을 때만 새로 연다. 아니면 그렇게 될 때까지 미룬다.
+if (!framed && 'serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker; let old = !!sw.controller, asked = Date.now();
+  sw.addEventListener('controllerchange', () => { if (old) { newer = true; settle(); } old = true; }); // 처음 온 기기에서는 이미 새것이다
+  sw.register('sw.js').then(r => document.addEventListener('visibilitychange', () => { settle(); if (document.visibilityState === 'visible' && Date.now() - asked > 60000) { asked = Date.now(); r.update().catch(() => {}); } })).catch(() => {});
+  addEventListener('close', settle, true);
+}
