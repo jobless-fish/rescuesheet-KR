@@ -1,6 +1,7 @@
 import { prepare, search, byKind } from './lib/search.js';
 import { icon, diamond, PT, LEGEND } from './lib/icons.js';
 import { openSettings } from './lib/settings.js';
+import * as app from './lib/install.js';
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -56,7 +57,7 @@ function home() {
   const grid = (t, L) => L.length ? `<h2>${t}</h2><div class="makes">${L.map(tile).join('')}</div>` : '';
   const pick = K => K.map(k => all.find(b => b.en === k)).filter(Boolean), rest = all.filter(b => !KR.includes(b.en) && !IM.includes(b.en)).sort((a, b) => bname(a.i).localeCompare(bname(b.i), 'ko'));
   if (st.big) { const g = ready(search(IX, { big: true }).guides.map(r => guideItem(r.c))); return `<h2>트럭·버스 <small>국내 공식 자료</small></h2><div class="rows">${g.map(row).join('')}</div>` + grid('유럽 구조 시트', [...pick(KR), ...pick(IM), ...rest]); }
-  return grid('국산', pick(KR)) + grid('수입', pick(IM)) + grid('그 밖의 브랜드', rest);
+  return app.card() + grid('국산', pick(KR)) + grid('수입', pick(IM)) + grid('그 밖의 브랜드', rest);
 }
 function brandPage(r) {
   const G = ready(r.guides.map(x => guideItem(x.c))), M = new Map();
@@ -197,7 +198,7 @@ function up() {
 }
 function dock() {
   const h = hash(), list = !isDoc(h) && st.brand < 0 && !st.q.trim(), home = list && !st.fav;
-  $('dBack').disabled = home; $('dHome').toggleAttribute('aria-current', home); $('dFav').toggleAttribute('aria-current', list && st.fav); topBtn();
+  $('dHome').toggleAttribute('aria-current', home); $('dFav').toggleAttribute('aria-current', list && st.fav); topBtn();
 }
 // 전체의 20% 넘게 내려가면 맨 위 단추를 띄운다. 조금만 넘치는 짧은 화면에서는 띄우지 않는다.
 function topBtn() { const max = document.documentElement.scrollHeight - innerHeight; $('dTop').classList.toggle('on', max > innerHeight / 2 && scrollY >= max * .2); }
@@ -239,13 +240,22 @@ function seeing() {
   return [v.querySelector('.vbar b')?.textContent, v.querySelector('.docs a[aria-current]')?.firstChild.textContent, i < 0 ? '' : `${i + 1}쪽`].filter(Boolean).join(' ');
 }
 
+// 화면을 밀거나 뒤로 가기를 눌렀을 때 설정·기호표 창이 열려 있으면, 뒤의 화면은 그대로 두고 창만 닫는다. 창이 열린 동안 기록을 하나 넣어 두는 방식이다. 안드로이드의 새 브라우저(CloseWatcher가 있는 것)는 이미 이렇게 한다.
+function backCloses() {
+  let held = false; const open = () => [...document.querySelectorAll('dialog[open]:not(#ask)')].pop(), hold = () => { held = true; history.pushState({ ...history.state }, ''); };
+  new MutationObserver(() => { if (open()) { if (!held) hold(); } else if (held) { held = false; history.back(); } }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+  addEventListener('popstate', () => { if (!held) return; held = false; const d = open(); if (!d) return; if (d.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); else hold(); });
+}
+
 async function boot() {
+  app.setup(store, () => { if (D && hash() === '') { const y = scrollY; render(); scrollTo(0, y); } });
   const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status);
   D = await r.json(); IX = prepare(D);
   $('foot').innerHTML = `<p>자료 기준일 ${esc(D.date)} · 유럽 구조 시트 ${D.cars.length.toLocaleString()}종, 국내 구조 시트·매뉴얼 ${D.guides.length}대</p><p>자료 제공: Euro NCAP Euro RESCUE, 자동차리콜센터(한국교통안전공단) 「소방대원 안전구조 매뉴얼」. 시트의 원저작자는 각 차량 제조사입니다. 이 도구는 위 기관·제조사와 관계없는 비상업 비공식 도구입니다.</p>`;
   let t; $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(typing, 60); });
   $('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); typing(); $('q').blur(); });
-  $('out').addEventListener('click', e => { const b = e.target.closest('.chips button'); if (b) { st.pt = b.dataset.k; st.max = 40; render(); scrollTo(0, Math.min(scrollY, st.q.trim() ? 0 : $('list').offsetTop)); } else if (e.target.closest('button.other')) setKind(!st.big); });
+  $('out').addEventListener('click', e => { const g = e.target.closest('.getapp button'); if (g) return g.className === 'yes' ? app.start() : app.dismiss();
+    const b = e.target.closest('.chips button'); if (b) { st.pt = b.dataset.k; st.max = 40; render(); scrollTo(0, Math.min(scrollY, st.q.trim() ? 0 : $('list').offsetTop)); } else if (e.target.closest('button.other')) setKind(!st.big); });
   // 누르면 반대쪽으로, 밀면 민 쪽으로 넘어간다.
   let x0 = null, slid = false; const K = $('kind');
   K.addEventListener('pointerdown', e => { x0 = e.clientX; slid = false; });
@@ -253,11 +263,11 @@ async function boot() {
   K.addEventListener('click', () => { if (slid) slid = false; else setKind(!st.big); });
   // 시트 안에서 구조 시트와 대응 가이드를 오가는 것은 같은 화면으로 친다. 뒤로 가면 바로 목록이 나온다.
   $('view').addEventListener('click', e => { const a = e.target.closest('.docs a'); if (a) { e.preventDefault(); go(a.hash.slice(1), true); } });
-  $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dSet').onclick = () => openSettings({ store, date: D.date, source: $('foot').innerHTML, busy: () => saving, stale: async () => (await kept)?.stale().length || 0, forget: async () => { await (await kept)?.forget(); tell(''); mark(); }, where: '#' + (hash() || 'home'), screen: seeing() }); $('dTop').onclick = () => scrollTo(0, 0);
+  $('dLegend').onclick = openLegend; $('dSet').onclick = () => openSettings({ store, install: app.installed() ? null : app.start, date: D.date, source: $('foot').innerHTML, busy: () => saving, stale: async () => (await kept)?.stale().length || 0, forget: async () => { await (await kept)?.forget(); tell(''); mark(); }, where: '#' + (hash() || 'home'), screen: seeing() }); $('dTop').onclick = () => scrollTo(0, 0);
   $('dHome').onclick = () => { if ($('dHome').hasAttribute('aria-current')) scrollTo(0, 0); else go('home'); };
   $('dFav').onclick = () => { if ($('dFav').hasAttribute('aria-current')) scrollTo(0, 0); else go('fav'); };
   addEventListener('scroll', topBtn, { passive: true });
-  addEventListener('hashchange', route);
+  addEventListener('hashchange', route); if (!framed && !(/Android/.test(navigator.userAgent) && 'CloseWatcher' in window)) backCloses();
   await route();
   if ('caches' in window && !framed) { kept = import('./lib/saved.js').then(async m => { await m.load(D); return m; }).catch(e => { console.error(e); return null; }); mark(); outdated(); renew(); addEventListener('online', () => renew()); }
   if (!store.get('ack', 0)) { const d = $('ask');

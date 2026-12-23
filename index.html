@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>구조시트 검색</title>
 <meta name="claude:search" content="차량 구조 시트(레스큐 시트)를 한국어로 찾아 바로 펼쳐 보는 도구. 브랜드 로고 카드와 차 사진 카드를 누르거나 차 이름, 초성, 연식으로 검색하면 시트가 화면 안에서 열리고 외국어 글자가 한글로 바뀌어 나온다. 밝은 회색 바탕에 흰 카드와 노란 단추를 쓴 모바일 화면이다.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2f3f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101214" media="(prefers-color-scheme: dark)">
 <meta name="description" content="차량 구조 시트를 한국어로 빠르게 찾아 바로 펼쳐 보는 비공식 도구">
@@ -35,7 +35,7 @@ function paintTheme(t) {
 try { paintTheme(JSON.parse(localStorage.getItem('rs.theme'))); } catch { /* 저장이 막힌 환경 */ }
 </script>
 <link rel="stylesheet" href="style.css">
-<link rel="modulepreload" href="lib/search.js"><link rel="modulepreload" href="lib/icons.js">
+<link rel="modulepreload" href="lib/search.js"><link rel="modulepreload" href="lib/icons.js"><link rel="modulepreload" href="lib/install.js">
 <link rel="preload" href="data/index.json" as="fetch" crossorigin>
 </head>
 <body>
@@ -53,7 +53,6 @@ try { paintTheme(JSON.parse(localStorage.getItem('rs.theme'))); } catch { /* 저
 <section id="view" hidden></section>
 <button type="button" id="dTop" aria-label="맨 위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.5M6 11.5l6-6 6 6"/></svg></button>
 <nav id="dock" aria-label="화면 이동"><div>
-  <button type="button" id="dBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>뒤로</button>
   <button type="button" id="dLegend"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.7"/><path d="M9.5 9.7a2.5 2.5 0 1 1 3.8 2.1c-.9.5-1.3 1-1.3 2M12 16.6v.1"/></svg>기호표</button>
   <button type="button" id="dHome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4.5l8 7V19.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>홈</button>
   <button type="button" id="dFav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg>즐겨찾기</button>
