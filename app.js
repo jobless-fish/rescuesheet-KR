@@ -214,10 +214,17 @@ function setKind(big) {
   if (!D) return; render(); scrollTo(0, 0); dock();
 }
 
+// 의견에 함께 보낼 화면 이름. 시트를 보던 중이면 차 이름, 자료 종류, 쪽 번호를 적는다.
+function seeing() {
+  const v = $('view'); if (v.hidden) return D.brands[st.brand]?.[0] || '';
+  const i = [...v.querySelectorAll('.page')].findIndex(d => d.getBoundingClientRect().bottom > innerHeight / 2);
+  return [v.querySelector('.vbar b')?.textContent, v.querySelector('.docs a[aria-current]')?.firstChild.textContent, i < 0 ? '' : `${i + 1}쪽`].filter(Boolean).join(' ');
+}
+
 async function boot() {
   const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status);
   D = await r.json(); IX = prepare(D);
-  $('foot').innerHTML = `<p>자료 기준일 ${esc(D.date)} · 유럽 구조 시트 ${D.cars.length.toLocaleString()}종, 국내 구조 시트·매뉴얼 ${D.guides.length}대</p><p>자료 제공: Euro NCAP Euro RESCUE, 자동차리콜센터(한국교통안전공단) 「소방대원 안전구조 매뉴얼」. 시트의 원저작자는 각 차량 제조사입니다. 이 도구는 위 기관·제조사와 관계없는 비상업 비공식 도구입니다.</p><p>자료 요청·정정: 자동차안전연구원 031-369-0282, firerecall@kotsa.or.kr</p>`;
+  $('foot').innerHTML = `<p>자료 기준일 ${esc(D.date)} · 유럽 구조 시트 ${D.cars.length.toLocaleString()}종, 국내 구조 시트·매뉴얼 ${D.guides.length}대</p><p>자료 제공: Euro NCAP Euro RESCUE, 자동차리콜센터(한국교통안전공단) 「소방대원 안전구조 매뉴얼」. 시트의 원저작자는 각 차량 제조사입니다. 이 도구는 위 기관·제조사와 관계없는 비상업 비공식 도구입니다.</p>`;
   let t; $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(typing, 60); });
   $('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); typing(); $('q').blur(); });
   $('out').addEventListener('click', e => { const b = e.target.closest('.chips button'); if (b) { st.pt = b.dataset.k; st.max = 40; render(); scrollTo(0, Math.min(scrollY, st.q.trim() ? 0 : $('list').offsetTop)); } else if (e.target.closest('button.other')) setKind(!st.big); });
@@ -228,7 +235,7 @@ async function boot() {
   K.addEventListener('click', () => { if (slid) slid = false; else setKind(!st.big); });
   // 시트 안에서 구조 시트와 대응 가이드를 오가는 것은 같은 화면으로 친다. 뒤로 가면 바로 목록이 나온다.
   $('view').addEventListener('click', e => { const a = e.target.closest('.docs a'); if (a) { e.preventDefault(); go(a.hash.slice(1), true); } });
-  $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dSet').onclick = () => openSettings({ store, date: D.date, source: $('foot').innerHTML, busy: () => saving, stale: async () => (await kept)?.stale().length || 0, forget: async () => { await (await kept)?.forget(); tell(''); mark(); }, where: '#' + (hash() || 'home') }); $('dTop').onclick = () => scrollTo(0, 0);
+  $('dBack').onclick = up; $('dLegend').onclick = openLegend; $('dSet').onclick = () => openSettings({ store, date: D.date, source: $('foot').innerHTML, busy: () => saving, stale: async () => (await kept)?.stale().length || 0, forget: async () => { await (await kept)?.forget(); tell(''); mark(); }, where: '#' + (hash() || 'home'), screen: seeing() }); $('dTop').onclick = () => scrollTo(0, 0);
   $('dHome').onclick = () => { if ($('dHome').hasAttribute('aria-current')) scrollTo(0, 0); else go('home'); };
   // 자판은 누른 바로 그 순간에만 띄울 수 있어(아이폰) 화면을 바꾸기 전에 검색창부터 잡는다.
   $('dFind').onclick = () => { const doc = isDoc(hash()); $('top').hidden = false; $('q').focus({ preventScroll: true }); $('q').select(); if (doc) go('home'); else scrollTo(0, 0); };
