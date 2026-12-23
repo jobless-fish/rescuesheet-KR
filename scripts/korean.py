@@ -40,9 +40,29 @@ def items(ko, n, L):
     p = [x for x in re.split(r'(?:^|(?<= ))(?=' + MARK + r' \S)', ko) if x.strip()]; d = [int(m[1]) for x in p if (m := re.match(r'(\d+)[.)]', x))]
     if len(p) < 2 or n < len(p) or d != list(range(d[0], d[0] + len(d)) if d else []): return None
     return [((m := re.match('(' + MARK + r') (.*)', x.strip(), re.S)) and m[1] or '', m[2] if m else x.strip()) for x in p]
+def contents(ko, L):
+    """차례: '제목 … 쪽 / 제목 … 쪽'을 항목이 시작하는 줄에 하나씩 놓는다. 제목 속의 ' / '와 두 줄에 걸친 항목 때문에 줄 수가 달라도 맞춘다."""
+    p, a = [], 0
+    for m in re.finditer(r'… ?\d+( / )', ko): p.append(ko[a:m.start(1)].strip()); a = m.end()
+    p.append(ko[a:].strip()); G = [[]]
+    for l in L:
+        G[-1].append(l)
+        if re.search(r'\d\s*$', l[4]): G.append([])
+    G = [g for g in G if g]
+    if len(p) < 2 or len(p) != len(G): return None
+    o = []
+    for x, g in zip(p, G):
+        w = x.split(); n = min(len(g), len(w)); c = len(x) / len(g)
+        if len(w) < len(g): return None
+        k = [[] for _ in g]; s = 0
+        for i, q in enumerate(w): k[min(len(g) - 1, max(s, 0))].append(q); s = s + 1 if s < len(g) - 1 and (len(' '.join(k[s])) >= c or len(w) - i - 1 <= len(g) - 1 - s) else s
+        o += [('', ' '.join(q)) for q in k]
+    return o if all(t for _, t in o) else None
+
 def rows(ko, L):
     """줄마다 다른 항목을 적은 문단은 번역에 ' / '로 나누어 두었다. 원문의 줄 수와 같으면 한 줄씩 제자리에 놓는다. ⏎는 줄 나눔을 못박을 때 쓴다."""
     if '⏎' in ko: p = ko.split('⏎'); return [('', x.strip()) for x in p] if len(p) == len(L) else None # 줄 나눔을 직접 적은 번역
+    if (c := contents(ko, L)): return c
     p = ko.split(' / '); return [('', x.strip()) for x in p] if len(p) == len(L) > 1 and not any(re.search(r'\s/\s|/$', l[4].strip()) for l in L) else None
 ABB = re.compile(r'^\W*(?:\d+[.)]?|[^\W\d][.)]|e\.g\.?|i\.e\.|z\.|B\.|approx\.|ca\.|no\.|nr\.|min\.|max\.|incl\.|bzw\.|ggf\.|etc\.|vs\.|Fig\.|예:)[:;.]?$', re.I)
 def ends(t): return [i for i, w in enumerate(t) if re.search(r'[.!?:;][)”"’]?$', w) and not ABB.match(w)]
@@ -156,6 +176,7 @@ def geom(ko, s, room, me):
         d = {'l': np.std(a if not m else a[1:]), 'm': np.std([(p + q) / 2 for p, q in zip(a, e)]), 'r': np.std(e)}; al = 'l' if d['l'] < .25 * z or d['l'] <= min(d['m'], d['r']) + .15 * z else min(d, key=d.get)
     else: al = 'm' if not s.get('o') and not m and gl > .4 * z and abs(gl - gr) < max(.3 * z, .12 * (gl + gr)) and max(gl, gr) < lim - z else 'l'
     al = s.get('al', al)
+    if n > 1 and '…' in ko and not s.get('o') and rows(ko, L): al = 'l' # 차례는 쪽 번호 쪽으로 붙이지 않는다
     ind = max(0, min(a[1:]) - a[0]) if m and n > 1 and al == 'l' else 0
     rw = rows(ko, L) if not s.get('o') else None; cut = [('', t.strip()) for t in ko.split('⏎')] if '⏎' in ko and not rw else None; ko = ko.replace('⏎', ' '); mk = BUL.match(ko); head, body = (mk.group(1), ko[mk.end():]) if mk and al == 'l' else ('', ko); it = rw or cut or (items(ko, n, L) or (cuts(ko, L, z, b, down) if n > 1 and not mk else None) if al == 'l' and not s.get('o') else None)
     in0 = L[0][0] - min(a[1:]) if n > 1 and al == 'l' and not s.get('o') and not head and not rw else 0 # 첫 줄 앞에 그림이나 '경고' 같은 표시가 끼어 있으면 그 뒤에서 시작한다
@@ -330,7 +351,7 @@ def undisc(s, k, B, cx, cy):
         a, e, v, z, t = s['l'][i]; x0, x1, y0, y1 = int((a - .75 * z) * cx), int((a + 1.6 * z) * cx), int((v - 1.3 * z) * cy), int((v + .6 * z) * cy); r = B[max(0, y0):y1, max(0, x0):x1]
         if r.size < 30: return same
         m = (np.abs(r - mode(r.reshape(-1, 3), 10)).sum(2) > 70).astype(np.uint8); _, _, S, _ = cv2.connectedComponentsWithStats(m)
-        D = [q for q in S[1:] if .85 * z * cx < q[2] < 2 * z * cx and abs(q[2] - q[3] * cx / cy) < .3 * q[2]]
+        o = (a + .3 * z) * cx - max(0, x0); D = [q for q in S[1:] if .85 * z * cx < q[2] < 2 * z * cx and abs(q[2] - q[3] * cx / cy) < .3 * q[2] and q[0] <= o <= q[0] + q[2] < r.shape[1]] # 번호를 둘러싼 동그라미만. 오른쪽 끝까지 이어지는 것은 제목 막대나 그 테두리다
         if len(D) != 1: return same
         L[i][0] = max(0, x0) / cx + (D[0][0] + D[0][2]) / cx + .3 * z; L[i][4] = N.sub('', t.strip(), count=1)
     if any(l[1] - l[0] < z for l in L): return same
@@ -469,13 +490,13 @@ def page(p, q, S, ko, im, sheet, i, stat, sh=(), lit=None):
     todo = [(s, GONE if loose(s, todo) else k) for s, k in todo]; todo += [(s, GONE) for s in S if not any(s is t for t, _ in todo) and loose(s, todo)]
     keep = [s for s in S if not any(s is t for t, _ in todo)]
     A, B = shot(p.parent, p, cx, cy), shot(q.parent, q, cx, cy); h, w = min(ih, B.shape[0]), min(iw, B.shape[1]); A, B, im = A[:h, :w].astype(np.int16), B[:h, :w].astype(np.int16), im[:h, :w, ::-1].astype(np.int16)
-    todo = [undisc(s, k, B, cx, cy) if k != GONE else (s, k) for s, k in todo]; tint, rim = {}, {}; spots, boxes, patch, base, B0 = [], [], np.zeros((h, w), np.uint8), im.copy(), B.copy()
+    todo = [undisc(s, k, B, cx, cy) if k != GONE else (s, k) for s, k in todo]; tint, rim = {}, {}; spots, boxes, patch, base, B0 = [], [], np.zeros((h, w), np.uint8), im.copy(), B.copy(); own = []
     for s, ko_ in todo:
         if s.get('o') == 3: continue # 지울 칸을 따로 잰(o가 2) 글: 쓰기만 한다
         dx, dy = s['d']
         for a, e, v, z, *_ in s['l']:
             if ko_ == GONE and s.get('o') == 2: # 사람이 직접 잰 지울 칸
-                x0, y0, x1, y1 = inside(a * cx, 0, w), inside((v - .72 * z) * cy, 0, h), inside(e * cx, 0, w), inside((v + .28 * z) * cy, 0, h); t = mode(im[y0:y1, x0:x1].reshape(-1, 3), 10); boxes.append([x0, y0, x1, y1, t]); base[y0:y1, x0:x1] = t; continue
+                x0, y0, x1, y1 = inside(a * cx, 0, w), inside((v - .72 * z) * cy, 0, h), inside(e * cx, 0, w), inside((v + .28 * z) * cy, 0, h); t = mode(im[y0:y1, x0:x1].reshape(-1, 3), 10); boxes.append([x0, y0, x1, y1, t]); base[y0:y1, x0:x1] = t; own.append((x0, y0, x1, y1)); continue
             pts = np.array([[u * dx - t * dy, u * dy + t * dx] for u in (a - .06 * z, e + .06 * z) for t in (v - .98 * z, v + .3 * z)])
             X0, Y0 = pts.min(0); X1, Y1 = pts.max(0); x0, y0, x1, y1 = inside(X0 * cx, 0, w), inside(Y0 * cy, 0, h), inside(np.ceil(X1 * cx), 0, w), inside(np.ceil(Y1 * cy), 0, h)
             if x1 - x0 < 2 or y1 - y0 < 2: continue
@@ -508,6 +529,7 @@ def page(p, q, S, ko, im, sheet, i, stat, sh=(), lit=None):
             if (np.abs(b_ - m).sum(2) <= 9).all():
                 k = np.abs(A[y0:y1, x0:x1] - b_).sum(2) < 4; o = im[y0:y1, x0:x1][k]; t = np.median(o, axis=0) if len(o) > 20 else m; boxes.append([x0, y0, x1, y1, t]); base[y0:y1, x0:x1] = t
             else: patch[y0:y1, x0:x1] = 1; base[y0:y1, x0:x1] = b_
+    for x0, y0, x1, y1 in own: patch[y0:y1, x0:x1] = 0 # 사람이 잰 칸은 조각 그림으로 되덮지 않는다
     if sh: # 그림자를 뺀 자리를 메우고, 흰 글자가 묻히는 밝은 바탕이면 검게 쓴다
         d = np.abs(shot(lit.parent, lit, cx, cy)[:h, :w].astype(np.int16) - B0).sum(2) > 5; near = np.zeros((h, w), bool)
         for x0, y0, x1, y1 in sh: near[inside(y0 * cy, 0, h):inside(y1 * cy, 0, h) + 1, inside(x0 * cx, 0, w):inside(x1 * cx, 0, w) + 1] = True
@@ -559,10 +581,10 @@ def page(p, q, S, ko, im, sheet, i, stat, sh=(), lit=None):
     return [round(W, 1), round(H, 1), R, T, pic]
 
 TM = None; SEC = []
-SWAP = str.maketrans({'ⓐ': '(a)', 'ⓑ': '(b)', '▹': '▷', '◼': '■', '➔': '→', '➜': '→', '：': ': ', '；': '; ', '−': '-', '˚': '°', 'Ⓒ': '©'}) # 프리텐다드에 없거나 폭이 어긋나는 기호
+SWAP = str.maketrans({'⇨': '→', '➢': '▶', 'Δ': '△', 'ⓐ': '(a)', 'ⓑ': '(b)', '▹': '▷', '◼': '■', '➔': '→', '➜': '→', '：': ': ', '；': '; ', '−': '-', '˚': '°', 'Ⓒ': '©', '∆': '△', '）': ')', '（': '(', '･': '·', '～': '~', '⑴': '(1)', 'Ⓐ': '(A)', 'Ⓑ': '(B)', '➊': '①', '➋': '②', '➌': '③', '➍': '④', '➎': '⑤'}) # 프리텐다드에 없거나 폭이 어긋나는 기호
 def lookup(s):
     """그림에서 읽은 글자는 사람이 보고 적은 번역(k)만 쓴다. 나머지는 번역 자료에서 찾는다."""
-    k = s.get('k') if s.get('o') or 'k' in s else TM.get(key(s['t'])); n = re.fullmatch(r'(?:Page|Seite|Pagina|Página) (\d+)', s['t'].strip()); k = f'{n.group(1)}쪽' if n and k else k # 차례의 'Page 14'가 'Page 1/4'와 같은 문장으로 묶이지 않게 한다
+    k = s.get('k') if s.get('o') or 'k' in s else TM.get(key(s['t'])); n = None if s.get('o') or 'k' in s else re.fullmatch(r'(?i)(?:Page|Seite|Pagina|Página)(?: No\.| \|)? ?(\d+)', s['t'].strip()); k = f'{n.group(1)}쪽' if n else k # 차례의 'Page 14'가 'Page 1/4'와 같은 문장으로 묶이지 않게 한다
     if k and 'k' not in s and re.match(r'[\w(“"]', s['t']): k = re.sub(r'(^|/ |⏎)[-–−•▪·] (?=\S)', r'\1', k) # 글머리표가 따로 그려진 줄이면 번역의 글머리표는 뺀다
     m = k and not s.get('o') and re.match(r'([-–−•▪·■●➢►‣\uf0b7\uf0a7]) ', s['t'])
     if m and re.match('[가-힣]', k) and ' / ' not in k and '⏎' not in k: k = (m[1] if m[1] in '-–•▪·■●' else '•') + ' ' + k # 줄에 든 글머리표는 살린다
