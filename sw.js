@@ -1,8 +1,10 @@
 // 화면과 차량 목록을 기기에 저장해 통신이 없어도 열리게 한다. 파일을 바꾸면 V 값을 올린다.
-const V = 'app-2026-12-23-12', KEEP = 'sheets-v2';
+const V = 'app-2026-12-23-13', KEEP = 'sheets-v2';
+// 고쳐서 다시 만든 그림. 기기에 남은 옛 사본을 지워 새로 받게 한다.
+const FIXED = ['sheets/55bc79f6fb/1.webp'];
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'lib/search.js', 'lib/icons.js', 'lib/viewer.js', 'lib/blocks.js', 'lib/glossary.js', 'data/index.json', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== KEEP).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== KEEP).map(k => caches.delete(k)))).then(() => caches.open(KEEP)).then(c => Promise.all(FIXED.map(f => c.delete(f, { ignoreSearch: true })))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
