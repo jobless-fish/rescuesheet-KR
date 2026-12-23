@@ -20,10 +20,10 @@ top('그랜저', 'n', /그랜저/); top('쏘나타', 'n', /쏘나타/); top('모
 
 test('연식이 맞지 않는 세대는 나오지 않는다', () => { const r = run('싼타페 2010').c; assert.deepEqual(r, ['현대 싼타페 (CM) 2006']); });
 test('"자료 없음"으로 안내하는 이름이 실제로는 있지 않은지', () => {
-  for (const q of ['eq900', 'k3', 'k7', 'k9', '모하비', '베뉴', '엑센트', '체어맨', 'sm5', 'sm7', '다마스', '라보', '이쿼녹스', '타스만', '포르테', '트래버스'])
+  for (const q of ['eq900', 'k3', 'k7', 'k9', '모하비', '베뉴', '엑센트', '체어맨', 'sm7', '다마스', '라보', '이쿼녹스', '타스만', '포르테'])
     { const r = run(q); const own = r.c.filter(x => /^(현대|기아|제네시스|쌍용|르노|쉐보레)/.test(x)); assert.deepEqual([r.g.filter(x => !/공통/.test(x)), own], [[], []], q); assert.ok(r.n.length, q + ' 안내 누락'); }
 });
-test('유럽 목록에 없어 따로 넣은 시트도 찾아진다(sources/own.json)', () => { assert.deepEqual(run('제네시스 g90 2024').c, ['제네시스 G90 (RS4) 2023']); assert.ok(run('스토닉 2026').c.includes('기아 Stonic 2025')); for (const [q, w] of [['베라크루즈', '현대 베라크루즈 (EN) 2009'], ['스타리아 하이브리드', '현대 스타리아 하이브리드 (US4) 2025'], ['로체', '기아 로체 (MG) 2006'], ['투스카니 2007', '현대 투스카니 (GK) 2006'], ['쏘렌토 2025 하이브리드', '기아 쏘렌토 하이브리드 (MQ4 PE) 2024']]) assert.ok(run(q).c.includes(w), q); });
+test('유럽 목록에 없어 따로 넣은 시트도 찾아진다(sources/own.json)', () => { assert.deepEqual(run('제네시스 g90 2024').c, ['제네시스 G90 (RS4) 2023']); assert.ok(run('스토닉 2026').c.includes('기아 Stonic 2025')); for (const [q, w] of [['베라크루즈', '현대 베라크루즈 (EN) 2009'], ['스타리아 하이브리드', '현대 스타리아 하이브리드 (US4) 2025'], ['로체', '기아 로체 (MG) 2006'], ['투스카니 2007', '현대 투스카니 (GK) 2006'], ['쏘렌토 2025 하이브리드', '기아 쏘렌토 하이브리드 (MQ4 PE) 2024'], ['토레스 하이브리드', '쌍용 (KG모빌리티) 토레스 하이브리드 (J140) 2025'], ['액티언 2025', '쌍용 (KG모빌리티) 액티언 (J120) 2024'], ['렉스턴 스포츠', '쌍용 (KG모빌리티) 렉스턴 스포츠 · 칸 2019'], ['무쏘 ev', '쌍용 (KG모빌리티) 무쏘 EV (O100) 2025'], ['사이버트럭', '테슬라 사이버트럭 2023'], ['트래버스', '쉐보레 트래버스 2021'], ['sm5 2012', '르노 SM5 (L43) 2011'], ['g80 전기차', '제네시스 G80 일렉트리파이드 (RG3) 2021']]) assert.ok(run(q).c.includes(w), q); });
 test('자료를 찾지 못한 차종도 연식을 따진다', () => { assert.deepEqual(run('싼타페 2019').n, []); assert.equal(run('싼타페 2024').n.length, 1); assert.equal(run('싼타페').n.length, 1); assert.equal(run('그랜저 2012').n.length, 1); });
 test('동력 필터', () => { for (const [p, ok] of [['E', 'E'], ['F', 'F'], ['L', 'LCN']]) { const r = search(IX, { q: '', brand: -1, pt: p }); assert.ok(r.cars.length); assert.ok(r.cars.every(x => ok.includes(x.pt))); } });
 test('유럽 문서는 저장소 사본이거나 Euro Rescue 원본 주소다', () => { let n = 0; for (const c of D.cars) for (const d of [...c[9], ...c[10]]) { assert.match(d[1], d.length > 3 ? /^[0-9a-f]{10}$/ : /^[a-z]{2}\/[0-9a-f-]{36}-[0-9a-f]{64}\.pdf$/i); n++; } assert.ok(n > 3000); });
