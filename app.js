@@ -275,7 +275,7 @@ async function boot() {
   await route();
   if ('caches' in window && !framed) { kept = import('./lib/saved.js').then(async m => { await m.load(D); return m; }).catch(e => { console.error(e); return null; }); mark(); outdated(); renew(); addEventListener('online', () => renew()); }
   if (!store.get('ack', 0)) { const d = $('ask');
-    d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM12 7.5v4.5M12 15v.1"/></svg><h2 id="askT">사용 전 확인</h2><p>구조 시트의 원저작자는 차량 제조사입니다. 해외 시트는 유럽·북미·호주 판매 사양 기준이라 국내 차량과 배터리·에어백 위치가 다를 수 있습니다. 현장 지휘관의 판단과 소방청 표준작전절차가 우선합니다.</p><button type="button" id="ack">확인했습니다</button>';
+    d.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM12 7.5v4.5M12 15v.1"/></svg><h2 id="askT">사용 전 확인</h2><p>구조 시트의 원저작자는 차량 제조사입니다. 해외 시트는 유럽·북미·호주 판매 사양 기준이라 국내 차량과 배터리·에어백 위치가 다를 수 있습니다. 현장 지휘관의 판단과 소방청 표준작전절차가 우선입니다.</p><button type="button" id="ack">확인했습니다</button>';
     $('ack').onclick = () => { store.set('ack', 1); d.close(); }; d.showModal(); }
 }
 boot().catch(e => { $('out').innerHTML = '<p class="empty"><b>차량 목록을 불러오지 못했습니다.</b><br>통신 상태를 확인하고 새로 고침해 주세요.</p>'; console.error(e); });
