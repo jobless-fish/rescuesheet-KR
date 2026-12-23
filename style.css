@@ -12,6 +12,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Pretendar
 button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid #2f7dff;outline-offset:2px}
 [hidden]{display:none!important}
+html{touch-action:pan-x pan-y} /* 두 손가락으로 벌려도 앱 전체는 커지지 않는다. 시트만 lib/viewer.js가 키운다 */
 
 header{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top);background:var(--bg)}
 header .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
@@ -106,7 +107,7 @@ dialog .lg{padding:0 20px 24px}#ask{padding:26px;text-align:center}#ask svg{widt
 .docs a{flex:none;background:var(--card);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;line-height:1.3}.docs small{display:block;font-weight:500;font-size:12.5px;color:var(--dim)}
 .docs a[aria-current]{background:var(--key);color:var(--onkey)}.docs a[aria-current] small{color:#3b3710}
 .vrow{display:flex;align-items:flex-start;justify-content:center;gap:24px;padding-top:10px}
-#pages{flex:1 1 auto;max-width:900px;overflow-x:auto}
+#pages{flex:1 1 auto;max-width:900px;overflow-x:auto}#pages.pinch{overflow:visible;transform-origin:0 0;will-change:transform}
 .page{position:relative;margin:0 auto 10px;background:#fff;width:calc(100%*var(--z,1));overflow:hidden}
 .page img,.page canvas{display:block;width:100%;height:auto}
 .ko{position:absolute;inset:0;width:100%;height:100%;font-family:Pretendard,sans-serif;letter-spacing:.01em}

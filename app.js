@@ -248,6 +248,8 @@ function backCloses() {
 }
 
 async function boot() {
+  // 아이폰의 Safari는 확대를 막는 설정을 따르지 않을 때가 있어 한 번 더 막는다.
+  if (navigator.maxTouchPoints > 1) for (const n of ['gesturestart', 'gesturechange']) addEventListener(n, e => e.preventDefault(), { passive: false });
   app.setup(store, () => { if (D && hash() === '') { const y = scrollY; render(); scrollTo(0, y); } });
   const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status);
   D = await r.json(); IX = prepare(D);
