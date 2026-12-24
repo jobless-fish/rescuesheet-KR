@@ -170,7 +170,7 @@ function spec(h) {
   const m = /^sheet-(\d+)-([sg])(\d)$/.exec(h), k = /^guide-(\w+)-(\d)$/.exec(h);
   if (m) {
     const n = D.moved[m[1]] ?? m[1], c = D.cars.find(c => c[0] === +n), d = c?.[m[2] === 's' ? 9 : 10][+m[3]]; if (!d) return null;
-    const x = carItem(c); return { h: `sheet-${n}-${m[2]}${m[3]}`, x, lang: d[0], date: ym(d[2]), from: d[7] === 1 ? '제조사 배포본' : d[7] || 'Euro RESCUE', guide: m[2] === 'g', ...(d[3] ? { id: d[1], n: d[3], kb: d[4], ratio: d[5], plain: m[2] === 'g' && !d[6] } : { url: D.base + d[1], n: 0, plain: 1 }) };
+    const x = carItem(c); return { h: `sheet-${n}-${m[2]}${m[3]}`, x, lang: d[0], date: ym(d[2]), from: d[7] === 1 ? '제조사 배포본' : d[7] || 'Euro RESCUE', guide: m[2] === 'g', ...(d[3] ? { id: d[1], n: d[3], kb: d[4], ratio: d[5], plain: m[2] === 'g' && !d[6], marks: m[2] === 'g' && D.jumps?.[d[1]] } : { url: D.base + d[1], n: 0, plain: 1 }) };
   }
   if (k) {
     const g = D.guides.find(g => g[6].some(i => i[4] === k[1])), it = g?.[6].find(i => i[4] === k[1]), f = it?.[5][+k[2]]; if (!f) return null;

@@ -19,6 +19,9 @@ test('로고와 차 사진이 모두 있다', () => { for (const b of D.brands) 
 test('같은 자리에 어두운 화면용 로고도 있다', () => { for (const b of D.brands) fs.accessSync(at('img/logo/' + b[3].replace('.', '-d.'))); });
 test('국내 자료의 언어 표시: 영문 자료를 한국어로 적지 않는다', () => { for (const g of D.guides) for (const i of g[6]) if (i[5].length) { assert.ok(['KO', 'EN'].includes(i[3]), i[4]); if (/영문|_EN\b/.test(i[1])) assert.equal(i[3], 'EN', i[1]); if (/국문|한글/.test(i[1])) assert.equal(i[3], 'KO', i[1]); } });
 test('장 바로가기: 구조 시트 뒤에 있고, 화재·침수를 빼면 장 순서와 쪽 순서가 같다', () => { for (const [id, , , , , end, J] of manuals) { assert.ok(J.every(([, p]) => p > end), id); const L = J.filter(([s]) => s !== 6 && s !== 7).map(([, p]) => p); assert.deepEqual(L, [...L].sort((a, b) => a - b), id); } });
+test('대응 가이드의 장 단추: 장 순서와 쪽 순서가 같고, 목차 한 쪽에 몰려 있지 않다', () => { const N = new Map(D.cars.flatMap(c => c[10]).map(d => [d[1], d[3]]));
+  for (const [id, J] of Object.entries(D.jumps)) { assert.ok(N.has(id), id); const p = J.map(j => j[1]); assert.ok(p.every(x => x > 2 && x <= N.get(id)), id); assert.deepEqual(p, [...p].sort((a, b) => a - b), id); assert.ok(N.get(id) < 13 || new Set(p).size > J.length / 2 && p.filter(x => x === p[0]).length < 3, id); }
+  const togg = D.cars.flatMap(c => c[1] !== undefined && /T10F/.test(c.join()) ? c[10] : [])[0]; assert.deepEqual(D.jumps[togg[1]].map(j => j[1]), [4, 6, 10, 14, 21, 27, 29, 30, 32, 33]); });
 test('시트 판 번호가 지금 파일과 맞는다(다르면 node scripts/rev.mjs)', () => { const a = JSON.parse(fs.readFileSync(at('data/rev.json'))), b = revs(); assert.deepEqual(Object.keys(b).filter(k => a[k] !== b[k]), []); assert.equal(Object.keys(a).length, Object.keys(b).length); });
 test('기기에 담을 앱 파일이 모두 있고, 앱이 쓰는 모듈이 빠지지 않았다', () => { const sw = fs.readFileSync(at('sw.js'), 'utf8'), F = [...sw.match(/const FILES = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]); new Function(sw); // 문법 오류가 있으면 업데이트가 통째로 막힌다
   for (const f of F) if (f !== './') fs.accessSync(at(f));

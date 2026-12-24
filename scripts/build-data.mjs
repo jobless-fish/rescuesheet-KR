@@ -17,6 +17,8 @@ async function pull(coll, query) {
 const list = async p => new Set(await fs.readdir(new URL(p, root)).catch(() => []));
 // 원본 경로 → [사본 이름, 쪽수, 용량KB, 첫 쪽 세로/가로 비율]. 매뉴얼은 자료 번호 → [[사본 이름, 쪽수, KB, 비율, 시트 첫 쪽, 끝 쪽, [[장, 쪽], …]], …]
 // 대응 가이드의 쪽 이미지는 guides 가지의 pages/에 있고, 짝은 sources/guide-docs.json에 있다.
+// 가이드의 장 단추가 갈 곳: 사본 이름 → [[장, 쪽, 쪽 안의 높이(없으면 맨 위)], …]. 목차 쪽이 아니라 그 장이 시작하는 쪽이다. 국내 매뉴얼은 여기 적힌 것만 바꾼다.
+const jumps = JSON.parse(await read('sources/jumps.json'));
 const copies = { ...JSON.parse(await read('sources/docs.json')), ...JSON.parse(await read('sources/guide-docs.json')) }, manuals = JSON.parse(await read('sources/manuals.json'));
 const logos = await list('img/logo/'), pics = await list('img/car/'), miss = new Set();
 const models = await pull('models', 'SELECT * FROM models');
@@ -125,9 +127,9 @@ const shot = ([b, name, code, pt, years]) => {
   const n = s => s.replace(/\s|하이브리드|전기차|일렉트릭/g, '').toLowerCase(), same = T.filter(v => v[8] === pt && n(v[3] || v[2]) === n(name));
   return code && hit(v => v[3].includes(`(${code})`)) || c1 && hit(v => v[3].includes(`(${c1})`)) || same.filter(v => y ? Math.abs(v[4] - y) < 2 : same.every(w => w[4] === v[4]))[0]?.[15] || '';
 };
-for (const g of guides) { g.push(shot(g)); for (const it of g[6]) { it[5] = manuals[it[4]] || []; it[3] = /국문|한글|번역/.test(it[1]) ? 'KO' : it[5][0]?.[7] || it[3] || 'KO'; for (const f of it[5]) f.splice(7, 1, +!!(await fs.stat(new URL(`sheets/${f[0]}/ko.json`, root)).catch(() => 0))); } g[6].sort((a, b) => !a[5].length - !b[5].length || (a[3] !== 'KO') - (b[3] !== 'KO')); }
+for (const g of guides) { g.push(shot(g)); for (const it of g[6]) { it[5] = manuals[it[4]] || []; it[3] = /국문|한글|번역/.test(it[1]) ? 'KO' : it[5][0]?.[7] || it[3] || 'KO'; for (const f of it[5]) { if (jumps[f[0]]) { f[6] = jumps[f[0]]; delete jumps[f[0]]; } f.splice(7, 1, +!!(await fs.stat(new URL(`sheets/${f[0]}/ko.json`, root)).catch(() => 0))); } } g[6].sort((a, b) => !a[5].length - !b[5].length || (a[3] !== 'KO') - (b[3] !== 'KO')); }
 if (miss.size) console.warn(`사본이 없는 문서 ${miss.size}건`);
 const out = { date: process.env.DATA_DATE || new Date().toLocaleDateString('sv', { timeZone: 'Asia/Seoul' }), base,
-  brands: brands.map(b => { const f = b.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-'); return [b, ...(brandKo.get(b) ?? [b, '']), ['svg', 'webp'].map(e => `${f}.${e}`).find(x => logos.has(x)) || '']; }), cars: V, guides, none, moved };
+  brands: brands.map(b => { const f = b.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-'); return [b, ...(brandKo.get(b) ?? [b, '']), ['svg', 'webp'].map(e => `${f}.${e}`).find(x => logos.has(x)) || '']; }), cars: V, guides, none, moved, jumps };
 await fs.writeFile(new URL('data/index.json', root), JSON.stringify(out));
 console.log(`브랜드 ${brands.length} · 차종 ${V.length} · 시트 있음 ${V.filter(v => v[9].length).length} · 사진 ${V.filter(v => v[15]).length} · 국내 자료 ${guides.length}대 · 자료 없음 안내 ${none.length}`);

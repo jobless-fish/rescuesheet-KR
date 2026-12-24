@@ -596,7 +596,7 @@ def one(job):
         for x in (d, h):
             for p in x:
                 if p.rotation: p.remove_rotation()
-        hide_text(h); R = []; J = {}; blank = 0
+        hide_text(h); R = []; H = {}; blank = 0
         for pg, at, k, *y in FIX.get(name, ()): # 그 문서에서만 바로잡는 번역. 같은 글이 여럿이면 넷째 값(첫 줄의 높이)으로 가린다
             for s in P[pg - 1]['s']:
                 if (s['t'] == at if len(at) < 7 else s['t'].startswith(at)) and (not y or abs(s['l'][0][2] - y[0]) < 3): s['k'] = k
@@ -608,14 +608,21 @@ def one(job):
                 k = key(s['t'])
                 if len(s['t']) < 70 and s['d'][0] == 1:
                     for n, c in enumerate(SEC):
-                        if n not in J and c.search(k): J[n] = [n, i, round(max(0, (s['l'][0][2] - s['z']) / x['h']), 3)]
+                        if c.search(k): H.setdefault(n, []).append((i, round(max(0, (s['l'][0][2] - s['z']) / x['h']), 3)))
             blank += sum(len(s['t']) for s in x['s']) < 40 and sum(abs(pymupdf.Rect(m['bbox']).get_area()) for m in p.get_image_info()) > .3 * abs(p.rect.get_area())
             im = cv2.imread(f'{out}/{name}/{i}.webp', 1)
             if im is None: raise FileNotFoundError(f'{i}.webp')
             if os.path.exists(f'{out}/{name}/p{i}.webp'): os.remove(f'{out}/{name}/p{i}.webp')
             R.append(page(p, q, x['s'], lookup, im, f'{out}/{name}', i, stat, sh.get(i - 1, ()), g and g[i - 1]))
-        json.dump({'j': [J[n] for n in sorted(J)], **({'x': 1} if blank else {}), 'p': [v or 0 for v in R]}, open(f'{out}/{name}/ko.json', 'w'), ensure_ascii=False, separators=(',', ':')); return name, stat, None
+        json.dump({'j': places(H, len(P)), **({'x': 1} if blank else {}), 'p': [v or 0 for v in R]}, open(f'{out}/{name}/ko.json', 'w'), ensure_ascii=False, separators=(',', ':')); return name, stat, None
     except Exception as e: return name, stat, f'{type(e).__name__}: {e}'
+def places(H, n):
+    """장마다 바로가기가 갈 [장, 쪽, 높이]. 두꺼운 문서에서 여러 장의 제목이 한 쪽에 모여 있고 뒤에 또 나오면 목차이므로 건너뛴다."""
+    toc = {p for p in range(1, 9) if n > 8 and len(k := [v for v in H.values() if any(i == p for i, _ in v)]) > 3 and all(v[-1][0] > p + 1 for v in k)}; out = []; lo = 1
+    for s in sorted(H):
+        c = next(((i, y) for i, y in H[s] if i not in toc and i >= lo), None)
+        if c: out.append([s, *c]); lo = c[0] if n > 8 else 1
+    return out
 def init(tm):
     global TM, SEC, FIX; TM = tm['words']; FIX = tm.get('fix', {}); SEC = [re.compile(x) for x in tm['sections']]; widths()
 
