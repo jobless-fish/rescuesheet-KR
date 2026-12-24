@@ -26,3 +26,12 @@ test('시트 판 번호가 지금 파일과 맞는다(다르면 node scripts/rev
 test('기기에 담을 앱 파일이 모두 있고, 앱이 쓰는 모듈이 빠지지 않았다', () => { const sw = fs.readFileSync(at('sw.js'), 'utf8'), F = [...sw.match(/const FILES = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]); new Function(sw); // 문법 오류가 있으면 업데이트가 통째로 막힌다
   for (const f of F) if (f !== './') fs.accessSync(at(f));
   const seen = new Set(), go = f => { if (seen.has(f)) return; seen.add(f); assert.ok(F.includes(f), f); for (const m of fs.readFileSync(at(f), 'utf8').matchAll(/(?:from |import\()'(\.[^']+\.js)'/g)) go(new URL(m[1], 'x://x/' + f).pathname.slice(1)); }; go('app.js'); assert.ok(seen.size > 6); for (const f of sw.match(/const FIXED = \{([^}]*)\}/)[1].matchAll(/'([^']+)': \d/g)) fs.accessSync(at(f[1])); });
+
+test('한글 자료에 장 제목이 있으면 목차에도 그 장이 있다', () => {
+  const { rules, hidden } = JSON.parse(fs.readFileSync(at('sources/chapters.json'))), R = rules.map(r => new RegExp(`^(?:${r})$`)), miss = [];
+  const chapter = t => { const m = /^\s*0?(\d\d?)\s*(?:장\s|[.)]|\s)\s*(\D.*)$/.exec(t); if (!m || t.length > 60) return -1; const s = m[2].replace(/\(계속\)|[\s⏎/·,()~–-]+/g, '').replace(/\.+$/, ''), i = R.findIndex(r => r.test(s)); return +m[1] === i + 1 || i > 2 && +m[1] === i ? i : -1; };
+  assert.deepEqual(['7. 물에 잠긴 경우', '6. 침수 시', '5. 액체 / 고체 / 기체 에너지 저장장치', '3.직접 위험 제거 / 안전 규정', '1. 차량 화재', '6 화재 시 … 32', '2. 바퀴 고정', '3. 직접 위험을 제거한다: 시동 끄기'].map(chapter), [6, 6, 4, 2, -1, -1, -1, -1]);
+  for (const [, id] of [...copies, ...manuals]) { let K; try { K = JSON.parse(fs.readFileSync(at(`sheets/${id}/ko.json`))); } catch { continue; } if (K.p.length > 8) continue; // 두꺼운 매뉴얼은 차례와 참조가 섞여 있어 뺀다
+    const J = new Set(K.j.map(x => x[0])); for (const p of K.p) for (const b of (p && p[3]) || []) { const c = b[4] ? -1 : chapter(b[5].map(l => l[2]).join(' ')); if (c >= 0 && !J.has(c) && !hidden[id]?.includes(c)) miss.push(`${id} ${c + 1}장`); } }
+  assert.deepEqual(miss, [], '`python3 scripts/chapters.py sheets`와 `node scripts/rev.mjs`를 돌리세요');
+});
