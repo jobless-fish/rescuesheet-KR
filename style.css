@@ -108,7 +108,7 @@ dialog .lg{padding:0 20px 24px}#ask{padding:26px;text-align:center}#ask svg{widt
 .vbar b{flex:1;font-size:16px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vbar button{display:grid;place-items:center;flex:none;min-width:44px;height:44px;padding:0 11px;border:0;border-radius:12px;background:var(--card);font-weight:700;font-size:15px}
 @media (any-pointer:coarse){#vin,#vout{display:none}} /* 손가락으로 벌려 키울 수 있는 기기에는 더하기·빼기 단추가 필요 없다. 마우스만 있는 컴퓨터에는 남긴다 */
-#vback{background:none;padding:0}#vko{background:var(--key);color:var(--onkey);white-space:nowrap}#vko[hidden]{display:none}
+#vback,#vlg{background:none;padding:0}#vko{background:var(--key);color:var(--onkey);white-space:nowrap}#vko[hidden]{display:none}
 .jump{display:flex;gap:6px;overflow-x:auto;padding:0 8px 8px;scrollbar-width:none}
 .jump button{height:40px;padding:0 12px;font-size:14px;border-radius:10px;white-space:nowrap}
 #view>.wrap{padding-top:10px}.car{grid-template-columns:96px 64px minmax(0,1fr) 38px 44px}.car .ph{height:60px}.car .ph>img:not(.logo){width:96px;height:60px;object-fit:contain}.car>.logo{max-width:64px;height:38px}
