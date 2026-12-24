@@ -59,13 +59,18 @@ for (const o of own.swap) {
   const v = models.flatMap(m => m.variants).find(v => +v.id === o.car); if (!v) throw new Error('own.json: 없는 차 번호 ' + o.car);
   const n = v.documents.length; v.documents = v.documents.filter(k => !k.url.startsWith(base + o.old)); if (v.documents.length === n) console.warn('own.json: 바꿀 옛 판이 없음', o.car, o.old); v.documents.push(mine(o));
 }
-// 유럽 목록의 동력원이 시트와 다른 차(fix)를 바로잡고, 같은 차를 둘로 나누어 올린 것(join)을 하나로 합친다. doc·docs는 근거로 삼은 시트의 원본 경로 앞부분이고, 그 시트가 바뀌면 다시 살피라고 알린다.
+// 유럽 목록의 동력원·연식·사진이 시트와 다른 차(fix)를 바로잡고, 같은 차를 둘로 나누어 올린 것(join)을 하나로 합친다. doc·docs는 근거로 삼은 시트의 원본 경로 앞부분이고, 그 시트가 바뀌면 다시 살피라고 알린다.
 const variant = id => { const m = models.find(m => m.variants.some(v => +v.id === id)); if (!m) throw new Error('own.json: 없는 차 번호 ' + id); return [m.variants.find(v => +v.id === id), m]; };
 for (const o of own.fix) {
   const [v] = variant(o.car);
-  if (v.powertrain === o.pt) console.warn('own.json: 유럽 목록이 이미 고쳐짐(fix 줄을 지워도 됨)', o.car);
-  if (!v.documents.some(k => k.url.startsWith(base + o.doc))) console.warn('own.json: 동력원의 근거로 삼은 시트가 바뀜', o.car, o.doc);
-  v.powertrain = o.pt;
+  if (!v.documents.some(k => k.url.startsWith(base + o.doc))) console.warn('own.json: 고친 근거로 삼은 시트가 바뀜', o.car, o.doc);
+  for (const [k, f] of [['pt', 'powertrain'], ['from', 'build_year_from'], ['until', 'build_year_until']]) if (k in o) {
+    if (String(v[f]) === String(o[k])) console.warn('own.json: 유럽 목록이 이미 고쳐짐(fix에서 그 값을 지워도 됨)', o.car, k);
+    v[f] = String(o[k]);
+  }
+  if ('pic' in o) v.picture_url = o.pic && `${o.pic}.webp`;
+  if (o.note) v.note = o.note;
+  for (const [p, t] of o.label || []) { const k = v.documents.find(k => k.url.startsWith(base + p)); if (k) k.edition = t; else console.warn('own.json: 이름표를 붙일 문서가 없음', o.car, p); }
 }
 const moved = {}; // 합쳐서 없어진 차 번호 → 남은 차 번호. 예전 주소와 즐겨찾기가 끊기지 않게 앱이 쓴다
 for (const o of own.join) {
@@ -85,7 +90,7 @@ function pick(docs, type) {
       if (!k.url.startsWith(base)) throw new Error('예상 밖 문서 주소: ' + k.url);
       const p = k.url.slice(base.length), c = copies[p]; if (!c) miss.add(p); // 사본이 없으면 원본 경로를 남겨 원본 서버에서 바로 읽는다
       const ym = +new Date(k.timestamp * 1000).toISOString().slice(0, 7).replace('-', '');
-      return c ? [lang, c[0], ym, ...c.slice(1), ...(k.edition ? [0, 0, k.edition] : OWN.has(c[0]) ? [0, OWN.get(c[0])] : [])] : [lang, p, ym];
+      return c ? [lang, c[0], ym, ...c.slice(1), ...(k.edition ? [...[0, 0].slice(c.length - 4), k.edition] : OWN.has(c[0]) ? [0, OWN.get(c[0])] : [])] : [lang, p, ym];
     });
 }
 // 차종 묶음 제목. 한글 낱말로 바꿀 수 있으면 바꾼다.

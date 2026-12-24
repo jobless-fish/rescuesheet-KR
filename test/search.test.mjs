@@ -39,6 +39,11 @@ test('시트에 고전압 장치가 있는 차는 하이브리드로 나온다(o
   const H = search(IX, { pt: 'H' }).cars, G = search(IX, { pt: 'G' }).cars, has = (L, id) => L.some(x => x.c[9].some(d => d[1] === id));
   for (const [q, id] of [['레니게이드', '6eee124022'], ['xl1', '81176999a4'], ['nsx', '2358f3a295'], ['포르쉐 스파이더', '70459d47b3'], ['푸조 3008', 'dc8f1ceca0'], ['푸조 5008', '4b8e8798af'], ['c5 aircross', '5b51a74a70']]) { assert.ok(has(H, id), q); assert.ok(!has(G, id), q); assert.ok(has(search(IX, { q: q + ' 하이브리드' }).cars, id), q); }
 });
+test('푸조 3008 하이브리드: 연식·사진·이름표가 시트에 나온 차체와 맞다', () => {
+  const at = id => D.cars.find(c => c[9].concat(c[10]).some(d => d[1] === id)), A = at('dc8f1ceca0'), B = at('1a27bf9423'), P = at('3cb7516d92');
+  assert.deepEqual([A[4], A[5], A[13], A[15]], [2023, 2024, '완전변경 전 차', '']); assert.deepEqual([B[4], B[5], B[13], B[15]], [2023, 0, '완전변경 뒤 차', '1e440e5e']);
+  assert.deepEqual([P[9], P[10]].map(L => L.map(d => d[8])), [['완전변경 전 차'], ['완전변경 뒤 차']]); assert.equal(P[10][0][6], 1);
+});
 test('레니게이드 4xe는 한 줄로 나오고 새 판 시트가 먼저다', () => {
   const L = search(IX, { q: '레니게이드 하이브리드' }).cars.map(x => x.c); assert.equal(L.length, 1); assert.deepEqual(L[0][9].map(d => [d[1], d[8]]), [['6eee124022', '개정 02 · 새 판'], ['b94a1e14ea', '개정 01 · 옛 판']]);
   for (const [a, b] of Object.entries(D.moved)) { assert.ok(!D.cars.some(c => c[0] === +a), a); assert.ok(D.cars.some(c => c[0] === b), a); } assert.equal(D.moved[1407], L[0][0]);
