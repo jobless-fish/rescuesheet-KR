@@ -1,5 +1,5 @@
 // 화면과 차량 목록을 기기에 저장해 통신이 없어도 열리게 한다. 파일을 바꾸면 V 값을 올린다.
-const V = 'app-2026-12-24-54', KEEP = 'sheets-v2', GUIDES = 'https://raw.githubusercontent.com/jobless-fish/rescuesheet-KR/guides/pages/';
+const V = 'app-2026-12-24-55', KEEP = 'sheets-v2', GUIDES = 'https://raw.githubusercontent.com/jobless-fish/rescuesheet-KR/guides/pages/';
 // 고쳐서 다시 만든 그림과 고친 횟수. 같은 그림을 또 고치면 숫자를 올린다.
 const FIXED = { 'sheets/55bc79f6fb/1.webp': 1, 'img/logo/alfa-romeo.webp': 1, 'img/logo/alfa-romeo-d.webp': 1, 'img/logo/mazda-d.webp': 1, 'img/logo/suzuki-d.webp': 1, 'sheets/2e5f28d739/1.webp': 1, 'sheets/4f1f1ed58c/1.webp': 1, 'sheets/4f1f1ed58c/2.webp': 1, 'sheets/4ff4d13fce/1.webp': 1, 'sheets/a30cad9f9b/1.webp': 1, 'sheets/a30cad9f9b/2.webp': 1, 'sheets/c347335454/1.webp': 1 };
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'lib/search.js', 'lib/icons.js', 'lib/viewer.js', 'lib/sections.js', 'lib/settings.js', 'lib/saved.js', 'lib/install.js', 'font/pretendard-Medium.woff2', 'font/pretendard-SemiBold.woff2', 'font/pretendard-Bold.woff2', 'data/index.json', 'data/rev.json', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];

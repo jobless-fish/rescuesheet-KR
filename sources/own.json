@@ -69,7 +69,12 @@
   {"id":90067,"make":"Hyundai","model":"Staria","name":"Staria Van","from":2021,"body":"Van","doors":5,"pt":"Gasoline/Diesel","pic":"eb24f6c4","note":"5인승 화물차. LPG 차는 연료탱크가 다름","src":"ANCAP","lang":"EN","ym":202107,"doc":["eb24f6c49d",4,461,1.4]},
   {"id":90068,"make":"Kia","model":"Carnival","name":"Carnival","from":2020,"until":2023,"body":"MPV","doors":5,"pt":"Gasoline/Diesel","pic":"5a691271","note":"부분변경 전 차","src":"ANCAP","lang":"EN","ym":202010,"doc":["5a69127124",4,436,1.4]},
   {"id":90069,"make":"Kia","model":"Tasman","name":"Tasman","from":2025,"body":"Pick-up","doors":4,"pt":"Gasoline/Diesel","pic":"571ff9b0","note":"호주 경유차 시트. 국내는 휘발유","src":"ANCAP","lang":"EN","ym":202507,"doc":["571ff9b015",4,513,1.44]},
-  {"id":90070,"make":"Tesla","model":"Model Y","name":"Model Y L","from":2025,"body":"SUV","doors":5,"pt":"Electric","pic":"69f92944","note":"6인승","src":"ANCAP","lang":"EN","ym":202602,"doc":["69f9294455",5,635,1.41]}
+  {"id":90070,"make":"Tesla","model":"Model Y","name":"Model Y L","from":2025,"body":"SUV","doors":5,"pt":"Electric","pic":"69f92944","note":"6인승","src":"ANCAP","lang":"EN","ym":202602,"doc":["69f9294455",5,635,1.41]},
+  {"id":90071,"make":"Kia","model":"Optima","name":"Optima Hybrid","from":2016,"until":2020,"body":"Sedan","doors":4,"pt":"Hybrid","pic":"8add36bd","note":"북미판 대응 가이드","src":"기아 북미판","guide":1,"lang":"EN","ym":202204,"doc":["8add36bda0",29,3136,1.33,1]}
+ ],
+ "more":[
+  {"car":436,"src":"기아 북미판","guide":1,"lang":"EN","ym":202204,"doc":["907ddfc701",31,3337,1.33,1]},
+  {"car":438,"src":"기아 북미판","guide":1,"lang":"EN","ym":202204,"doc":["1d2fc9b423",30,3222,1.33,1]}
  ],
  "swap":[
   {"car":2137,"old":"en/fdf01754-0570-4b91-817a-b594d3112588","lang":"EN","ym":202603,"doc":["af7354768d",4,649,1.44]},

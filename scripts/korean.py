@@ -224,7 +224,7 @@ def align(G):
             if q is g or not .75 < q['z'] / z < 1.33 or not (abs(q['yc'] - g['yc']) < 14 * z): continue
             same = abs(q['x0'] - g['x0']) < .3 * z; mid = abs((q['x0'] + q['x1']) / 2 - c) < .2 * z
             A += same; B += mid and not same
-        if g['m'] or g['n'] > 1 and g['al'] == 'l': continue
+        if g['m'] or g['n'] > 1 and g['al'] == 'l' or not g['o'] and 'al' in g['s']: continue
         if A > B: g['al'] = 'l'
         elif B > 1 and not A and not g['o'] and min(g['gl'], g['gr']) > .3 * z: g['al'] = 'm'
     for g in G:
@@ -460,22 +460,32 @@ def ink_color(s, A, B, im, base, cx, cy):
     g = np.abs(P - Q).sum(1); m = g >= np.quantile(g, .9); c, b = np.median(P[m], axis=0), np.median(Q[m], axis=0)
     return '%02x%02x%02x' % tuple(int(v) for v in c) if np.abs(c - o).sum() > 150 and np.abs(c - b).sum() < .75 * np.abs(o - b).sum() else s['c']
 
+def halo(doc, x, sm):
+    """글자 모양의 번짐인가: 비치는 그림인데 보이는 곳이 모두 한 색이다."""
+    try:
+        k = pymupdf.Pixmap(doc, x); k = pymupdf.Pixmap(pymupdf.csRGB, k) if k.n - k.alpha != 3 else k; m = pymupdf.Pixmap(doc, sm)
+        a = np.frombuffer(k.samples, np.uint8).reshape(k.h, k.w, k.n)[:, :, :3].astype(float); q = np.frombuffer(m.samples, np.uint8).reshape(m.h, m.w)
+        if q.shape != a.shape[:2]: q = cv2.resize(q, (a.shape[1], a.shape[0]))
+        q = q > 25; return bool(q.any() and q.mean() < .85 and a[q].std(0).max() < 14)
+    except Exception: return False
 def shades(doc, P):
-    """흰 글자를 받치던 번짐 그림자(글자 줄마다 따로 붙은 어두운 그림)를 찾아 지운다. 결과: {쪽: [그림자 자리]}"""
+    """글자를 받치던 번짐(글자 줄마다 따로 붙은 비치는 그림)을 찾아 지운다. 결과: {쪽: [번짐 자리]}"""
     out = {}
     for _ in range(4): # 같은 그림이 이름만 달리 여러 번 든 문서가 있어 더 나오지 않을 때까지 뺀다
         gone = set()
         for i, x in enumerate(P):
-            L = [(l, s) for s in x['s'] if s['d'][0] == 1 and min(int(s['c'][n:n + 2], 16) for n in (0, 2, 4)) > 200 and re.search('[가-힣]', lookup(s) or '') for l in s['l']]
+            L = [(l, min(int(s['c'][n:n + 2], 16) for n in (0, 2, 4)) > 200) for s in x['s'] if s['d'][0] == 1 and not s.get('o') and not s.get('h') and re.search('[가-힣]', lookup(s) or '') for l in s['l']]
             if not L or i >= len(doc): continue
-            soft = {v[0] for v in doc[i].get_images(full=True) if v[1]}
+            soft = {v[0]: v[1] for v in doc[i].get_images(full=True) if v[1]}
             for m in doc[i].get_image_info(xrefs=True) if soft else ():
                 x0, y0, x1, y1 = m['bbox']
-                if m['width'] < 6 or m['xref'] not in soft or not any(a - 1.4 * z < x0 and x1 < e + 1.4 * z and y0 < v - .6 * z and v < y1 and y1 - y0 < 3.6 * z for (a, e, v, z, *_), _ in L): continue
+                if m['width'] < 6 or m['xref'] not in soft: continue
+                W = {w for (a, e, v, z, *_), w in L if a - 1.4 * z < x0 and x1 < e + 1.4 * z and y0 < v - .6 * z and v < y1 and y1 - y0 < 3.6 * z and (w or x0 < a + .5 * z and e - .5 * z < x1)}
+                if not W: continue
                 if m['xref'] not in gone:
                     try: k = pymupdf.Pixmap(doc, m['xref']); k = pymupdf.Pixmap(pymupdf.csRGB, k) if k.n - k.alpha != 3 else k
                     except Exception: continue
-                    if np.frombuffer(k.samples, np.uint8).mean() > 90: continue
+                    if not (True in W and np.frombuffer(k.samples, np.uint8).mean() <= 90) and not (False in W and halo(doc, m['xref'], soft[m['xref']])): continue
                     gone.add(m['xref'])
                 out.setdefault(i, []).append((x0, y0, x1, y1))
         for i in out:

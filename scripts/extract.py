@@ -28,7 +28,7 @@ LEAD = re.compile(r'^\s*([■▪•●◼◆►▶➢➤✓✔·‣⁃○◦–�
 
 def lines_of(page):
     out = []
-    for b in page.get_text('rawdict', flags=pymupdf.TEXT_PRESERVE_WHITESPACE | pymupdf.TEXT_MEDIABOX_CLIP)['blocks']:
+    for b in page.get_text('rawdict', flags=pymupdf.TEXT_PRESERVE_WHITESPACE | pymupdf.TEXT_MEDIABOX_CLIP | pymupdf.TEXT_IGNORE_ACTUALTEXT)['blocks']:
         for l in b.get('lines', []):
             dx, dy = l['dir']; cur = None
             for s in l['spans']:

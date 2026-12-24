@@ -361,6 +361,7 @@ Kia | ^Venga | * | - | 벤가
 Kia | ^K4 | * | - | 케이4
 Kia | ^EV2 | * | - | 이브이2
 Kia | ^Optima Hybrid | 2012 | K5 하이브리드 (TF) | 옵티마 케이5
+Kia | ^Optima Hybrid | 2016 | K5 하이브리드 (JF) | 옵티마 케이5
 Kia | ^Optima$ | 2012 | K5 (TF) | 옵티마 케이5
 Kia | ^Optima$ | 2016 | K5 (JF) | 옵티마 케이5
 Kia | ^Optima Plug | 2016 | K5 플러그인 하이브리드 (JF) | 옵티마 케이5
