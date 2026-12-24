@@ -35,6 +35,14 @@ test('"자료 없음"으로 안내하는 이름이 실제로는 있지 않은지
 test('유럽 목록에 없어 따로 넣은 시트도 찾아진다(sources/own.json)', () => { assert.deepEqual(run('제네시스 g90 2024').c, ['제네시스 G90 (RS4) 2023']); assert.ok(run('스토닉 2026').c.includes('기아 Stonic 2025')); for (const [q, w] of [['베라크루즈', '현대 베라크루즈 (EN) 2009'], ['스타리아 하이브리드', '현대 스타리아 하이브리드 (US4) 2025'], ['로체', '기아 로체 (MG) 2006'], ['투스카니 2007', '현대 투스카니 (GK) 2006'], ['쏘렌토 2025 하이브리드', '기아 쏘렌토 하이브리드 (MQ4 PE) 2024'], ['토레스 하이브리드', '쌍용 (KG모빌리티) 토레스 하이브리드 (J140) 2025'], ['액티언 2025', '쌍용 (KG모빌리티) 액티언 (J120) 2024'], ['렉스턴 스포츠', '쌍용 (KG모빌리티) 렉스턴 스포츠 · 칸 2019'], ['무쏘 ev', '쌍용 (KG모빌리티) 무쏘 EV (O100) 2025'], ['사이버트럭', '테슬라 사이버트럭 2023'], ['트래버스', '쉐보레 트래버스 2021'], ['sm5 2012', '르노 SM5 (L43) 2011'], ['g80 전기차', '제네시스 G80 일렉트리파이드 (RG3) 2021'], ['팰리세이드 2023', '현대 팰리세이드 (LX2 부분변경) 2022'], ['팰리세이드 2021', '현대 팰리세이드 (LX2) 2020'], ['타스만', '기아 타스만 (TK1) 2025'], ['아반떼 2024', '현대 아반떼 (CN7 부분변경) 2023'], ['카니발 2021', '기아 카니발 (KA4) 2020']]) assert.ok(run(q).c.includes(w), q); });
 test('자료를 찾지 못한 차종도 연식을 따진다', () => { assert.deepEqual(run('싼타페 2019').n, []); assert.equal(run('싼타페 2024').n.length, 1); assert.equal(run('싼타페').n.length, 1); assert.equal(run('그랜저 2012').n.length, 1); });
 test('동력 필터', () => { for (const [p, ok] of [['E', 'E'], ['F', 'F'], ['L', 'LCN']]) { const r = search(IX, { q: '', brand: -1, pt: p }); assert.ok(r.cars.length); assert.ok(r.cars.every(x => ok.includes(x.pt))); } });
+test('시트에 고전압 장치가 있는 차는 하이브리드로 나온다(own.json의 fix·join)', () => {
+  const H = search(IX, { pt: 'H' }).cars, G = search(IX, { pt: 'G' }).cars, has = (L, id) => L.some(x => x.c[9].some(d => d[1] === id));
+  for (const [q, id] of [['레니게이드', '6eee124022'], ['xl1', '81176999a4'], ['nsx', '2358f3a295'], ['포르쉐 스파이더', '70459d47b3']]) { assert.ok(has(H, id), q); assert.ok(!has(G, id), q); assert.ok(has(search(IX, { q: q + ' 하이브리드' }).cars, id), q); }
+});
+test('레니게이드 4xe는 한 줄로 나오고 새 판 시트가 먼저다', () => {
+  const L = search(IX, { q: '레니게이드 하이브리드' }).cars.map(x => x.c); assert.equal(L.length, 1); assert.deepEqual(L[0][9].map(d => [d[1], d[8]]), [['6eee124022', '개정 02 · 새 판'], ['b94a1e14ea', '개정 01 · 옛 판']]);
+  for (const [a, b] of Object.entries(D.moved)) { assert.ok(!D.cars.some(c => c[0] === +a), a); assert.ok(D.cars.some(c => c[0] === b), a); } assert.equal(D.moved[1407], L[0][0]);
+});
 test('유럽 문서는 저장소 사본이거나 Euro Rescue 원본 주소다', () => { let n = 0; for (const c of D.cars) for (const d of [...c[9], ...c[10]]) { assert.match(d[1], d.length > 3 ? /^[0-9a-f]{10}$/ : /^[a-z]{2}\/[0-9a-f-]{36}-[0-9a-f]{64}\.pdf$/i); n++; } assert.ok(n > 3000); });
 test('모든 브랜드가 한글 이름을 가진다', () => assert.deepEqual(D.brands.filter(b => !b[1]).map(b => b[0]), []));
 test('일반차/트럭 토글: 가린 자료는 반드시 건수로 알려 준다', () => {

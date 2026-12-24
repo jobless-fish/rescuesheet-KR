@@ -31,10 +31,10 @@ const logo = i => { const f = i >= 0 && D.brands[i][3]; return f ? `<img class="
 const photo = (h, b) => h ? `<img src="img/car/${h}.webp" alt="" loading="lazy">` : `<span class="nopic">${logo(b)}</span>`;
 const brandOf = g => D.brands.findIndex(b => g[0].split('·')[0] === (b[1] || b[0]) || b[2].split(' ').includes(g[0]));
 
-// 목록의 차 한 대를 카드에 필요한 값으로 정리한다. docs: [주소, 이름표, 언어·날짜]
+// 목록의 차 한 대를 카드에 필요한 값으로 정리한다. docs: [주소, 이름표, 언어·날짜]. 같은 시트의 두 판을 함께 담은 차는 날짜 대신 판을 적는다.
 const carItem = c => {
   const L = [...c[9].map((d, i) => [`sheet-${c[0]}-s${i}`, '구조 시트' + (i ? ' ' + (i + 1) : ''), d]), ...c[10].map((d, i) => [`sheet-${c[0]}-g${i}`, '대응 가이드' + (i ? ' ' + (i + 1) : ''), d])];
-  return { b: c[1], pic: c[15], pt: c[8], name: c[3] || c[2], en: c[3] ? c[2] : '', yr: years(c[4], c[5]), body: c[6] + (c[7] > 1 ? ` ${c[7]}도어` : ''), note: c[13], docs: L.map(([h, n, d]) => ({ h, n, d, s: `${lang(d[0])} · ${ym(d[2])}` })) };
+  return { b: c[1], pic: c[15], pt: c[8], name: c[3] || c[2], en: c[3] ? c[2] : '', yr: years(c[4], c[5]), body: c[6] + (c[7] > 1 ? ` ${c[7]}도어` : ''), note: c[13], docs: L.map(([h, n, d]) => ({ h, n, d, s: `${lang(d[0])} · ${d[8] || ym(d[2])}` })) };
 };
 const guideItem = g => ({ ko: 1, b: brandOf(g), bn: g[0], pic: g[7], pt: g[3], name: g[1], en: g[2], yr: guideYear(g[4]), body: '', note: '',
   docs: g[6].flatMap(it => it[5].map((f, k) => ({ h: `guide-${it[4]}-${k}`, n: f[4] || f[1] < 5 ? '구조 시트' : '구조 매뉴얼', d: f, it, s: `${it[3] ? lang(it[3]) + ' · ' : ''}${it[2].slice(0, 7).replace('-', '.')}` }))).map((x, i) => i ? { ...x, n: x.n + ' ' + (i + 1) } : x) });
@@ -71,7 +71,7 @@ function brandPage(r) {
 const none = r => r.none.length ? `<div class="none"><b>자료를 찾지 못한 차종</b><ul>${r.none.map(({ c: [b, n] }) => `<li>${esc(b)} ${esc(n)}</li>`).join('')}</ul><p>비슷한 이름의 다른 차종 시트로 대신하지 마세요. 배터리·에어백 위치가 다릅니다.</p></div>` : '';
 
 // 즐겨찾기는 차마다 이 기기에만 적어 둔다. 나중에 넣은 차가 앞에 온다. 적는 값은 자료 주소에서 문서 번호를 뺀 것(sheet-414, guide-K2834)이다.
-const marks = x => x.docs.map(d => d.h.replace(/-[sg]?\d$/, '')), favs = () => { const L = store.get('fav', []); return Array.isArray(L) ? L : []; };
+const marks = x => x.docs.map(d => d.h.replace(/-[sg]?\d$/, '')), favs = () => { const L = store.get('fav', []); return Array.isArray(L) ? L.map(k => String(k).replace(/^sheet-(\d+)$/, (k, n) => D.moved[n] ? 'sheet-' + D.moved[n] : k)) : []; };
 const isFav = x => favs().some(k => marks(x).includes(k));
 const flip = x => { const m = marks(x); store.set('fav', isFav(x) ? favs().filter(k => !m.includes(k)) : [m[0], ...favs()]); return isFav(x); };
 function favList() {
@@ -169,8 +169,8 @@ async function outdated() {
 function spec(h) {
   const m = /^sheet-(\d+)-([sg])(\d)$/.exec(h), k = /^guide-(\w+)-(\d)$/.exec(h);
   if (m) {
-    const c = D.cars.find(c => c[0] === +m[1]), d = c?.[m[2] === 's' ? 9 : 10][+m[3]]; if (!d) return null;
-    const x = carItem(c); return { h, x, lang: d[0], date: ym(d[2]), from: d[7] === 1 ? '제조사 배포본' : d[7] || 'Euro RESCUE', guide: m[2] === 'g', ...(d[3] ? { id: d[1], n: d[3], kb: d[4], ratio: d[5], plain: m[2] === 'g' && !d[6] } : { url: D.base + d[1], n: 0, plain: 1 }) };
+    const n = D.moved[m[1]] ?? m[1], c = D.cars.find(c => c[0] === +n), d = c?.[m[2] === 's' ? 9 : 10][+m[3]]; if (!d) return null;
+    const x = carItem(c); return { h: `sheet-${n}-${m[2]}${m[3]}`, x, lang: d[0], date: ym(d[2]), from: d[7] === 1 ? '제조사 배포본' : d[7] || 'Euro RESCUE', guide: m[2] === 'g', ...(d[3] ? { id: d[1], n: d[3], kb: d[4], ratio: d[5], plain: m[2] === 'g' && !d[6] } : { url: D.base + d[1], n: 0, plain: 1 }) };
   }
   if (k) {
     const g = D.guides.find(g => g[6].some(i => i[4] === k[1])), it = g?.[6].find(i => i[4] === k[1]), f = it?.[5][+k[2]]; if (!f) return null;
@@ -254,7 +254,7 @@ async function boot() {
   if (navigator.maxTouchPoints > 1) for (const n of ['gesturestart', 'gesturechange']) addEventListener(n, e => e.preventDefault(), { passive: false });
   app.setup(store, () => { if (D && ['', 'home'].includes(hash())) { const y = scrollY; render(); scrollTo(0, y); } });
   const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status);
-  D = await r.json(); IX = prepare(D);
+  D = { moved: {}, ...await r.json() }; IX = prepare(D);
   $('foot').innerHTML = `<p>자료 기준일 ${esc(D.date)} · 해외 구조 시트 ${D.cars.length.toLocaleString()}종, 국내 구조 시트·매뉴얼 ${D.guides.length}대</p><p>자료 제공: Euro NCAP Euro RESCUE, ANCAP(호주·뉴질랜드), 자동차리콜센터(한국교통안전공단) 「소방대원 안전구조 매뉴얼」. 시트의 원저작자는 각 차량 제조사입니다. 이 도구는 위 기관·제조사와 관계없는 비상업 비공식 도구입니다.</p>`;
   let t; $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(typing, 60); });
   $('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); typing(); $('q').blur(); });

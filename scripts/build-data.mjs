@@ -57,18 +57,33 @@ for (const o of own.swap) {
   const v = models.flatMap(m => m.variants).find(v => +v.id === o.car); if (!v) throw new Error('own.json: 없는 차 번호 ' + o.car);
   const n = v.documents.length; v.documents = v.documents.filter(k => !k.url.startsWith(base + o.old)); if (v.documents.length === n) console.warn('own.json: 바꿀 옛 판이 없음', o.car, o.old); v.documents.push(mine(o));
 }
+// 유럽 목록의 동력원이 시트와 다른 차(fix)를 바로잡고, 같은 차를 둘로 나누어 올린 것(join)을 하나로 합친다. doc·docs는 근거로 삼은 시트의 원본 경로 앞부분이고, 그 시트가 바뀌면 다시 살피라고 알린다.
+const variant = id => { const m = models.find(m => m.variants.some(v => +v.id === id)); if (!m) throw new Error('own.json: 없는 차 번호 ' + id); return [m.variants.find(v => +v.id === id), m]; };
+for (const o of own.fix) {
+  const [v] = variant(o.car);
+  if (v.powertrain === o.pt) console.warn('own.json: 유럽 목록이 이미 고쳐짐(fix 줄을 지워도 됨)', o.car);
+  if (!v.documents.some(k => k.url.startsWith(base + o.doc))) console.warn('own.json: 동력원의 근거로 삼은 시트가 바뀜', o.car, o.doc);
+  v.powertrain = o.pt;
+}
+const moved = {}; // 합쳐서 없어진 차 번호 → 남은 차 번호. 예전 주소와 즐겨찾기가 끊기지 않게 앱이 쓴다
+for (const o of own.join) {
+  const [v] = variant(o.car), [w, m] = variant(o.from);
+  v.documents.push(...w.documents); m.variants = m.variants.filter(x => x !== w); moved[o.from] = o.car;
+  const L = v.documents.filter(k => k.type === 'Rescue Sheet' && k.language === o.lang), hit = o.docs.map(([p]) => L.find(k => k.url.startsWith(base + p)));
+  if (hit.includes(undefined) || hit.length !== L.length) console.warn('own.json: 합친 차의 시트가 바뀌어 판 표시를 붙이지 않음', o.car); else hit.forEach((k, i) => { k.rank = i; k.edition = o.docs[i][1]; });
+}
 
-// 언어는 영어 → 독일어 → 프랑스어 → 스페인어 순으로 있는 것 하나. 같은 언어 문서가 여럿이면 최신순으로 모두 담는다.
+// 언어는 영어 → 독일어 → 프랑스어 → 스페인어 순으로 있는 것 하나. 같은 언어 문서가 여럿이면 최신순으로 모두 담는다. 합친 차(join)는 own.json에 적은 판 순서를 따른다.
 function pick(docs, type) {
   const d = docs.filter(k => k.type === type && !BROKEN.some(b => k.url.includes(b)));
   const lang = LANG.find(l => d.some(k => k.language === l)) ?? d[0]?.language;
   const seen = new Set();
-  return d.filter(k => k.language === lang).sort((a, b) => b.timestamp - a.timestamp)
+  return d.filter(k => k.language === lang).sort((a, b) => a.rank - b.rank || b.timestamp - a.timestamp)
     .filter(k => !seen.has(k.url) && seen.add(k.url)).map(k => {
       if (!k.url.startsWith(base)) throw new Error('예상 밖 문서 주소: ' + k.url);
       const p = k.url.slice(base.length), c = copies[p]; if (!c) miss.add(p); // 사본이 없으면 원본 경로를 남겨 원본 서버에서 바로 읽는다
       const ym = +new Date(k.timestamp * 1000).toISOString().slice(0, 7).replace('-', '');
-      return c ? [lang, c[0], ym, ...c.slice(1), ...(OWN.has(c[0]) ? [0, OWN.get(c[0])] : [])] : [lang, p, ym];
+      return c ? [lang, c[0], ym, ...c.slice(1), ...(k.edition ? [0, 0, k.edition] : OWN.has(c[0]) ? [0, OWN.get(c[0])] : [])] : [lang, p, ym];
     });
 }
 // 차종 묶음 제목. 한글 낱말로 바꿀 수 있으면 바꾼다.
@@ -113,6 +128,6 @@ const shot = ([b, name, code, pt, years]) => {
 for (const g of guides) { g.push(shot(g)); for (const it of g[6]) { it[5] = manuals[it[4]] || []; it[3] = /국문|한글|번역/.test(it[1]) ? 'KO' : it[5][0]?.[7] || it[3] || 'KO'; for (const f of it[5]) f.splice(7, 1, +!!(await fs.stat(new URL(`sheets/${f[0]}/ko.json`, root)).catch(() => 0))); } g[6].sort((a, b) => !a[5].length - !b[5].length || (a[3] !== 'KO') - (b[3] !== 'KO')); }
 if (miss.size) console.warn(`사본이 없는 문서 ${miss.size}건`);
 const out = { date: process.env.DATA_DATE || new Date().toLocaleDateString('sv', { timeZone: 'Asia/Seoul' }), base,
-  brands: brands.map(b => { const f = b.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-'); return [b, ...(brandKo.get(b) ?? [b, '']), ['svg', 'webp'].map(e => `${f}.${e}`).find(x => logos.has(x)) || '']; }), cars: V, guides, none };
+  brands: brands.map(b => { const f = b.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-'); return [b, ...(brandKo.get(b) ?? [b, '']), ['svg', 'webp'].map(e => `${f}.${e}`).find(x => logos.has(x)) || '']; }), cars: V, guides, none, moved };
 await fs.writeFile(new URL('data/index.json', root), JSON.stringify(out));
 console.log(`브랜드 ${brands.length} · 차종 ${V.length} · 시트 있음 ${V.filter(v => v[9].length).length} · 사진 ${V.filter(v => v[15]).length} · 국내 자료 ${guides.length}대 · 자료 없음 안내 ${none.length}`);
