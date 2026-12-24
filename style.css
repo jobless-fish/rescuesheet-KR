@@ -13,6 +13,10 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit;te
 :focus-visible{outline:3px solid #2f7dff;outline-offset:2px}
 [hidden]{display:none!important}
 html{touch-action:pan-x pan-y} /* 두 손가락으로 벌려도 앱 전체는 커지지 않는다. 시트만 lib/viewer.js가 키운다 */
+/* 꾹 눌러도 앱의 글과 단추는 선택되지 않는다. 시트와 글을 적는 칸만 선택할 수 있다. 꾹 눌러 뜨는 메뉴는 app.js가 막는다 */
+html,dialog{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,#pages{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}a,a img{-webkit-user-drag:none}
+a:active,button:active{opacity:.6}#dock button:active,#kind:active,#dTop:active{opacity:1}
 
 header{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top);background:var(--bg)}
 header .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}

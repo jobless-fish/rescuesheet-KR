@@ -252,6 +252,9 @@ function backCloses() {
 async function boot() {
   // 아이폰의 Safari는 확대를 막는 설정을 따르지 않을 때가 있어 한 번 더 막는다.
   if (navigator.maxTouchPoints > 1) for (const n of ['gesturestart', 'gesturechange']) addEventListener(n, e => e.preventDefault(), { passive: false });
+  // 손가락으로 꾹 누르면 뜨는 링크·그림 메뉴는 앱에서는 쓸 일이 없다. 시트, 글을 적는 칸, 바깥 링크와 마우스 오른쪽 단추는 그대로 둔다.
+  let by = ''; addEventListener('pointerdown', e => { by = e.pointerType; }, true); addEventListener('touchstart', () => {}, { passive: true }); // 뒤의 것이 있어야 아이폰에서 누른 단추가 흐려진다
+  addEventListener('contextmenu', e => { if (/touch|pen/.test(by) && !e.target.closest('#pages,input,textarea,a[target]')) e.preventDefault(); });
   app.setup(store, () => { if (D && ['', 'home'].includes(hash())) { const y = scrollY; render(); scrollTo(0, y); } });
   const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status);
   D = { moved: {}, ...await r.json() }; IX = prepare(D);
