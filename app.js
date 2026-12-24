@@ -57,7 +57,7 @@ function home() {
   const grid = (t, L) => L.length ? `<h2>${t}</h2><div class="makes">${L.map(tile).join('')}</div>` : '';
   const pick = K => K.map(k => all.find(b => b.en === k)).filter(Boolean), rest = all.filter(b => !KR.includes(b.en) && !IM.includes(b.en)).sort((a, b) => bname(a.i).localeCompare(bname(b.i), 'ko'));
   if (st.big) { const g = ready(search(IX, { big: true }).guides.map(r => guideItem(r.c))); return `<h2>트럭·버스 <small>국내 공식 자료</small></h2><div class="rows">${g.map(row).join('')}</div>` + grid('해외 구조 시트', [...pick(KR), ...pick(IM), ...rest]); }
-  return app.card() + grid('국산', pick(KR)) + grid('수입', pick(IM)) + grid('그 밖의 브랜드', rest);
+  return app.card() + grid('국산', pick(KR)) + grid('수입', pick(IM)) + grid('그 밖의 브랜드', rest) + app.again();
 }
 function brandPage(r) {
   const G = ready(r.guides.map(x => guideItem(x.c))), M = new Map();
@@ -252,13 +252,13 @@ function backCloses() {
 async function boot() {
   // 아이폰의 Safari는 확대를 막는 설정을 따르지 않을 때가 있어 한 번 더 막는다.
   if (navigator.maxTouchPoints > 1) for (const n of ['gesturestart', 'gesturechange']) addEventListener(n, e => e.preventDefault(), { passive: false });
-  app.setup(store, () => { if (D && hash() === '') { const y = scrollY; render(); scrollTo(0, y); } });
+  app.setup(store, () => { if (D && ['', 'home'].includes(hash())) { const y = scrollY; render(); scrollTo(0, y); } });
   const r = await fetch('data/index.json'); if (!r.ok) throw new Error(r.status);
   D = await r.json(); IX = prepare(D);
   $('foot').innerHTML = `<p>자료 기준일 ${esc(D.date)} · 해외 구조 시트 ${D.cars.length.toLocaleString()}종, 국내 구조 시트·매뉴얼 ${D.guides.length}대</p><p>자료 제공: Euro NCAP Euro RESCUE, ANCAP(호주·뉴질랜드), 자동차리콜센터(한국교통안전공단) 「소방대원 안전구조 매뉴얼」. 시트의 원저작자는 각 차량 제조사입니다. 이 도구는 위 기관·제조사와 관계없는 비상업 비공식 도구입니다.</p>`;
   let t; $('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(typing, 60); });
   $('form').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); typing(); $('q').blur(); });
-  $('out').addEventListener('click', e => { const g = e.target.closest('.getapp button'); if (g) return g.className === 'yes' ? app.start() : app.dismiss();
+  $('out').addEventListener('click', e => { const g = e.target.closest('.getapp button, .again'); if (g) return g.className !== 'no' ? app.start() : app.dismiss();
     const b = e.target.closest('.chips button'); if (b) { st.pt = b.dataset.k; st.max = 40; render(); scrollTo(0, Math.min(scrollY, st.q.trim() ? 0 : $('list').offsetTop)); } else if (e.target.closest('button.other')) setKind(!st.big); });
   // 누르면 반대쪽으로, 밀면 민 쪽으로 넘어간다.
   let x0 = null, slid = false; const K = $('kind');
@@ -267,7 +267,7 @@ async function boot() {
   K.addEventListener('click', () => { if (slid) slid = false; else setKind(!st.big); });
   // 시트 안에서 구조 시트와 대응 가이드를 오가는 것은 같은 화면으로 친다. 뒤로 가면 바로 목록이 나온다.
   $('view').addEventListener('click', e => { const a = e.target.closest('.docs a'); if (a) { e.preventDefault(); go(a.hash.slice(1), true); } });
-  $('dLegend').onclick = openLegend; $('dSet').onclick = () => openSettings({ store, install: app.installed() ? null : app.start, date: D.date, source: $('foot').innerHTML, busy: () => saving, stale: async () => (await kept)?.stale().length || 0, forget: async () => { await (await kept)?.forget(); tell(''); mark(); }, where: '#' + (hash() || 'home'), screen: seeing() }); $('dTop').onclick = () => scrollTo(0, 0);
+  $('dLegend').onclick = openLegend; $('dSet').onclick = () => openSettings({ store, date: D.date, source: $('foot').innerHTML, busy: () => saving, stale: async () => (await kept)?.stale().length || 0, forget: async () => { await (await kept)?.forget(); tell(''); mark(); }, where: '#' + (hash() || 'home'), screen: seeing() }); $('dTop').onclick = () => scrollTo(0, 0);
   $('dHome').onclick = () => { if ($('dHome').hasAttribute('aria-current')) scrollTo(0, 0); else go('home'); };
   $('dFav').onclick = () => { if ($('dFav').hasAttribute('aria-current')) scrollTo(0, 0); else go('fav'); };
   addEventListener('scroll', topBtn, { passive: true });
