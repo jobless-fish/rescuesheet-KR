@@ -37,7 +37,7 @@ test('자료를 찾지 못한 차종도 연식을 따진다', () => { assert.dee
 test('동력 필터', () => { for (const [p, ok] of [['E', 'E'], ['F', 'F'], ['L', 'LCN']]) { const r = search(IX, { q: '', brand: -1, pt: p }); assert.ok(r.cars.length); assert.ok(r.cars.every(x => ok.includes(x.pt))); } });
 test('시트에 고전압 장치가 있는 차는 하이브리드로 나온다(own.json의 fix·join)', () => {
   const H = search(IX, { pt: 'H' }).cars, G = search(IX, { pt: 'G' }).cars, has = (L, id) => L.some(x => x.c[9].some(d => d[1] === id));
-  for (const [q, id] of [['레니게이드', '6eee124022'], ['xl1', '81176999a4'], ['nsx', '2358f3a295'], ['포르쉐 스파이더', '70459d47b3']]) { assert.ok(has(H, id), q); assert.ok(!has(G, id), q); assert.ok(has(search(IX, { q: q + ' 하이브리드' }).cars, id), q); }
+  for (const [q, id] of [['레니게이드', '6eee124022'], ['xl1', '81176999a4'], ['nsx', '2358f3a295'], ['포르쉐 스파이더', '70459d47b3'], ['푸조 3008', 'dc8f1ceca0'], ['푸조 5008', '4b8e8798af'], ['c5 aircross', '5b51a74a70']]) { assert.ok(has(H, id), q); assert.ok(!has(G, id), q); assert.ok(has(search(IX, { q: q + ' 하이브리드' }).cars, id), q); }
 });
 test('레니게이드 4xe는 한 줄로 나오고 새 판 시트가 먼저다', () => {
   const L = search(IX, { q: '레니게이드 하이브리드' }).cars.map(x => x.c); assert.equal(L.length, 1); assert.deepEqual(L[0][9].map(d => [d[1], d[8]]), [['6eee124022', '개정 02 · 새 판'], ['b94a1e14ea', '개정 01 · 옛 판']]);
