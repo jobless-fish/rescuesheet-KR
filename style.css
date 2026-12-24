@@ -107,7 +107,7 @@ dialog .lg{padding:0 20px 24px}#ask{padding:26px;text-align:center}#ask svg{widt
 @media (any-pointer:coarse){#vin,#vout{display:none}} /* 손가락으로 벌려 키울 수 있는 기기에는 더하기·빼기 단추가 필요 없다. 마우스만 있는 컴퓨터에는 남긴다 */
 #vback{background:none;padding:0}#vko{background:var(--key);color:var(--onkey);white-space:nowrap}#vko[hidden]{display:none}
 .jump{display:flex;gap:6px;overflow-x:auto;padding:0 8px 8px;scrollbar-width:none}
-.jump button{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;font-size:14px;border-radius:10px;white-space:nowrap}.jump i{display:grid;place-items:center;min-width:20px;height:20px;margin-left:-2px;padding:0 3px;border-radius:6px;color:#111;font-style:normal;font-size:13px;line-height:1}
+.jump button{height:40px;padding:0 12px;font-size:14px;border-radius:10px;white-space:nowrap}
 #view>.wrap{padding-top:10px}.car{grid-template-columns:96px 64px minmax(0,1fr) 38px 44px}.car .ph{height:60px}.car .ph>img:not(.logo){width:96px;height:60px;object-fit:contain}.car>.logo{max-width:64px;height:38px}
 #vfav{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none}#vfav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}#vfav[aria-pressed=true] svg{fill:var(--key)}
 .docs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding-top:10px}
