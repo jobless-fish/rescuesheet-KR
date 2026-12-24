@@ -18,6 +18,15 @@ top('벤츠 e클래스', 'c', /E클래스/); top('벤츠E클래스', 'c', /E클�
 top('푸조 2008', 'c', /푸조 2008/); top('citroen c4', 'c', /시트로엥 C4/); top('프리우스', 'c', /프리우스/); top('rav4', 'c', /라브4/); top('전기버스', 'g', /./);
 top('그랜저', 'n', /그랜저/); top('쏘나타', 'n', /쏘나타/); top('모하비', 'n', /모하비/); top('ㄱㄹㅈ', 'n', /그랜저/); top('포터', 'n', /포터 2 디젤/); top('트레일블레이저', 'n', /트레일블레이저/);
 
+// 차 이름 뒤에 동력을 어떤 말로 붙여도 찾아야 한다
+top('포터 ev', 'g', /포터 2 일렉트릭/); top('포터ev', 'g', /포터 2 일렉트릭/); top('포터 일렉트릭', 'g', /포터 2 일렉트릭/); top('ev 포터', 'g', /포터 2 일렉트릭/); top('현대 포터 전기', 'g', /포터 2 일렉트릭/); top('카운티 전기차', 'g', /카운티 일렉트릭/);
+top('그랜저 hev', 'g', /그랜저 하이브리드/); top('쏘나타hev', 'g', /쏘나타 하이브리드/); top('쏘나타 phev', 'g', /쏘나타 플러그인/); top('쏘렌토 hybrid 2024', 'g', /쏘렌토 하이브리드 MQ4 PE/); top('유니버스 수소차', 'g', /유니버스 수소/); top('넥쏘 fcev', 'g', /넥쏘/);
+top('코나 ev', 'c', /코나.*2023/); top('ev 6', 'g', /기아 EV6/); top('ev', 'g', /EV\d/); top('니로ev', 'g', /니로 EV/); top('레이 ev', 'g', /레이 EV/); top('토레스 ev', 'g', /토레스 EVX/);
+top('C클래스 하이브리드', 'c', /C클래스 하이브리드/); top('니로 플러그인 하이브리드', 'c', /니로 플러그인/); top('쏘렌토 phev', 'c', /쏘렌토 플러그인/); top('ioniq electric', 'g', /아이오닉 일렉트릭/); top('a6 hybrid', 'c', /A6/); top('chev', 'c', /쉐보레/);
+test('동력을 붙이면 다른 동력의 차는 나오지 않는다', () => { for (const [q, p] of [['포터 ev', 'E'], ['코나 ev', 'E'], ['코나 hev', 'H'], ['쉐보레 ev', 'E'], ['싼타페 하이브리드', 'H']]) { const r = search(IX, { q }); assert.ok(r.guides.length + r.cars.length, q); assert.ok([...r.guides, ...r.cars].every(x => x.pt === p), q); assert.deepEqual(r.none, [], q); } });
+test('국내 전기·하이브리드·수소차는 모두 "이름 + 동력"으로 나온다', () => { const W = { E: ['ev', '전기차', '일렉트릭'], H: ['hev', '하이브리드', 'hybrid'], F: ['수소', '수소차', 'fcev'] };
+  for (const r of IX.guides) for (const w of W[r.pt] || []) { const n = r.c[1].replace(/\([^)]*\)/g, ' ').replace(/플러그인|하이브리드|일렉트릭|일렉트리파이드|수소전기(버스|트럭|차)?|EV$/g, ' ').trim(); if (n) assert.ok(search(IX, { q: n + ' ' + w }).guides.includes(r), n + ' ' + w); } });
+
 test('연식이 맞지 않는 세대는 나오지 않는다', () => { const r = run('싼타페 2010').c; assert.deepEqual(r, ['현대 싼타페 (CM) 2006']); });
 test('"자료 없음"으로 안내하는 이름이 실제로는 있지 않은지', () => {
   for (const q of ['eq900', 'k3', 'k7', 'k9', '모하비', '베뉴', '엑센트', '체어맨', 'sm7', '다마스', '라보', '이쿼녹스', '포르테'])
